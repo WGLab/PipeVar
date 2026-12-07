@@ -7,8 +7,9 @@ patch: six process-body `prefix` assignments are declared with `def`, and the
 DeepVariant and LongPhase output patterns resolve the same prefix directly
 from `task.ext.prefix` or `meta.id`. This allows the snapshot to parse with
 both the legacy and strict Nextflow parsers without changing commands, output
-filenames, containers, or process names. `scripts/check_nfcore_contracts.sh`
-locks the resulting patched tree and the expected declarations.
+filenames, containers, or process names. The separately maintained local
+development suite locks the resulting patched tree and expected declarations;
+its validation scripts are not included in the runtime repository.
 
 | PipeVar operation | Active implementation | Public PipeVar artifact |
 | --- | --- | --- |

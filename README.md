@@ -1,164 +1,78 @@
 # PipeVar
 
-PipeVar analyzes short- or long-read sequencing data and ranks DNA changes that
-may help explain a patient's symptoms. It accepts aligned reads, existing
-variant calls, or prepared annotations and produces prioritized candidates for
-review.
+PipeVar is a Nextflow pipeline for rare-disease variant analysis. It uses a
+patient's phenotype to prioritize candidate variants and genes from short-read
+or long-read sequencing data.
 
-PipeVar 0.5.0 supports:
+You can start with aligned reads, existing variant calls, or prepared
+annotations. From aligned reads, PipeVar can analyze small variants,
+structural/copy-number variants, and repeats together and produce an HTML
+report. Results are prioritized candidates for expert review.
 
-- phenotype-guided rare-disease analysis;
-- BAM/CRAM, VCF, and prepared ANNOVAR inputs;
-- short- and long-read nuclear analysis, repeat analysis, and optional
-  mitochondrial analysis; and
-- single-sample or CSV batch execution with prioritized files and reports.
+## Choose your starting point
 
-## Documentation
+| You have | PipeVar does | Start here |
+| --- | --- | --- |
+| BAM/CRAM | Calls, annotates, and prioritizes variants | [Aligned-read examples](docs/USAGE.md#short-read-combined-analysis) |
+| Existing VCF | Annotates and prioritizes supplied calls | [VCF example](docs/USAGE.md#existing-small-variant-vcf) |
+| Prepared ANNOVAR annotations | Reuses a matching multianno TXT/VCF pair to prioritize candidates | [Prepared-annotation example](docs/USAGE.md#prepared-annovar-small-variants) |
 
-| I want to... | Read... |
-| --- | --- |
-| Install PipeVar or configure containers | [Installation and setup](docs/INSTALLATION.md) |
-| Plan compute capacity or review the 30× example | [Resources and benchmark](docs/BENCHMARKS.md) |
-| Prepare a reference, sample, phenotype file, or sample sheet | [Input guide](docs/INPUTS.md) |
-| Choose a workflow or find more run examples | [Running PipeVar](docs/USAGE.md) |
-| Look up an option and its default | [Parameter reference](docs/PARAMETERS.md) |
-| Understand the analysis stages | [Workflow guide](docs/WORKFLOW.md) and [nuclear figures](docs/PIPEVAR_NUCLEAR_FIGURES.md) |
-| Find and interpret published files | [Output guide](docs/OUTPUTS.md) |
-
-For maintainers, see the [concise workflow map](workflow.md),
-[architecture guide](docs/ARCHITECTURE.md),
-[Nextflow compatibility matrix](docs/NEXTFLOW_COMPATIBILITY.md),
-[nf-core module provenance](docs/NFCORE_MODULES.md), and
-[container-resident script inventory](docs/CONTAINER_SCRIPTS.md).
-
-## Choose a workflow
-
-In this documentation, BAM and CRAM are aligned-read files, VCF contains
-existing variant calls, and ANNOVAR multianno files are annotation tables
-created by ANNOVAR. **Small variants** are single-letter changes and short
-insertions/deletions; **structural/copy-number variants** are larger
-rearrangements, gains, or losses.
-
-For aligned reads, make two explicit choices:
-
-1. Set the sequencing technology. Do not rely on the default.
-
-   | Your data | Type this |
-   | --- | --- |
-   | Illumina or other short-read alignments | `--type short` |
-   | Oxford Nanopore | `--type ont` |
-   | PacBio | `--type pacbio` |
-
-2. Select the analysis.
-
-   | What you want | Type this |
-   | --- | --- |
-   | Small-variant branch | `--mode snp` |
-   | Structural/copy-number variants and repeats | `--mode sv` |
-   | Combined small and structural/copy-number analysis | Do not include `--mode` |
-
-3. Select one sample or a batch.
-
-   | Execution | Type this |
-   | --- | --- |
-   | One sample | Supply `--bam`, `--vcf`, or prepared inputs directly |
-   | Several samples | Use `--input_csv samples.csv` and follow the sample-sheet rules |
-
-CSV batches run each sample independently. They do not perform joint calling,
-pedigree segregation, or cohort inference.
-
-Short-read BAM/CRAM routes run ExpansionHunter screening even with
-`--mode snp`, so repeat-screening output may accompany the small-variant
-results.
-
-For example, an Illumina WGS BAM uses `--bam sample.bam --type short`. Add
-`--mode snp` for the small-variant branch, add `--mode sv` for the structural
-and repeat route, or leave `--mode` out of the command for combined analysis.
-There is no `--mode combined` value.
-
-For an existing raw VCF, use `--vcf` with the required `--mode snp` or
-`--mode sv`, supply a matching hg38 `--ref_fa` and `<reference>.fai`, and omit
-`--type`. For prepared ANNOVAR input and batch routing, use the
-[input guide](docs/INPUTS.md) and [running guide](docs/USAGE.md).
+Each sample needs phenotype information: Human Phenotype Ontology (HPO)
+identifiers or a clinical note. The example below uses HPO identifiers directly.
+For [clinical notes](docs/PHENOTYPE_EXTRACTION.md), PipeVar extracts HPO terms
+before prioritization. Inputs and annotation resources must use hg38.
 
 ## Quick start
 
-### 1. Provide the required software and data
+This example analyzes one short-read BAM using Docker. It includes small
+variants, structural/copy-number variants, and repeat screening.
 
-PipeVar documentation targets Linux execution through Docker or Singularity.
-Install Nextflow 24.10.6 or newer with Java 17 or newer and a container runtime,
-obtain ANNOVAR through its registration process, and prepare an hg38 reference
-for your data. PipeVar's active annotation resources are hg38-specific, so the
-alignments, supplied calls, FASTA, indexes, and annotation assets must all use
-that build. Nextflow 26.04 runs with its native v2 parser; no parser override is
-required. See the [compatibility matrix](docs/NEXTFLOW_COMPATIBILITY.md).
-Aligned-read examples also require a discoverable BAM/CRAM index and
-`<reference>.fai`; see [reference files](docs/INPUTS.md#reference-files) and
-[alignment indexes](docs/INPUTS.md#alignment-indexes).
+### 1. Prepare software and input files
 
-The configured first-attempt tasks request as much as 16 CPUs and 64 GB of RAM;
-retries can request more. These are task allocations rather than a whole-run
-minimum. See [environments and resources](docs/INSTALLATION.md#execution-environments)
-and the [30× example benchmark](docs/BENCHMARKS.md).
+You need:
 
-Clone PipeVar and enter the repository:
+- Linux, Docker, and a [supported Nextflow/Java combination](docs/NEXTFLOW_COMPATIBILITY.md).
+- A licensed [ANNOVAR installation](docs/INSTALLATION.md#prerequisites).
+- An hg38-aligned BAM with its `.bam.bai` index and the reference FASTA used
+  for alignment, with its `.fai` index; see [input preparation](docs/INPUTS.md#reference-files).
+- An HPO file containing one identifier per line, using terms appropriate for
+  your sample. For example, `/data/sample.hpo.txt` could contain:
+
+  ```text
+  HP:0001250
+  HP:0001263
+  ```
+
+Check [compute and storage requirements](docs/INSTALLATION.md#runtime-resource-model)
+before setup. Use absolute paths for data and resources and a writable results
+directory. Replace the example paths in both commands with your own.
+
+### 2. Download resources and configure PipeVar
 
 ```bash
 git clone https://github.com/WGLab/PipeVar.git PipeVar
 cd PipeVar
-```
 
-### 2. Prepare PipeVar resources
-
-`setup.sh` is PipeVar's setup assistant. It validates an existing licensed
-ANNOVAR installation, downloads the hg38 ANNOVAR databases used by PipeVar,
-downloads PhenoSV resources and the Phen2Gene knowledge base, adjusts the
-resource paths, and configures `profiles.standard` for the selected container
-backend. It also pulls the PhenoGPT2 and PhenoTagger images for that backend;
-Singularity setups store validated, checksum-named, read-only SIFs under
-`./containers` by default. Run it from the repository root.
-
-The script does not install Nextflow, Java, Docker, Singularity, or ANNOVAR
-itself. It also does not provide a reference FASTA and indexes, PhenoGPT2
-models, a custom repeat catalog, or optional HmtVar data.
-
-For guided setup:
-
-```bash
-bash setup.sh
-```
-
-For reproducible local Docker setup:
-
-```bash
 bash setup.sh --non-interactive \
   --profile=local_docker \
-  --annovar-dir=/absolute/path/to/annovar \
-  --phenosv-dir=/absolute/path/to/PhenoSV_model
+  --annovar-dir=/data/annovar \
+  --phenosv-dir=/data/PhenoSV_model \
+  --skip-phenotype-images
 ```
 
-For reproducible local Singularity setup:
+Point `--annovar-dir` to your existing ANNOVAR installation and choose a
+download directory for `--phenosv-dir`, which holds structural-variant scoring
+resources. Setup downloads the required ANNOVAR databases and other analysis
+resources, then updates paths and the default execution profile in
+`nextflow.config`. It does not install host software, ANNOVAR, or the reference
+genome.
 
-```bash
-bash setup.sh --non-interactive \
-  --profile=local_singularity \
-  --annovar-dir=/absolute/path/to/annovar \
-  --phenosv-dir=/absolute/path/to/PhenoSV_model
-```
-
-Setup rewrites resource paths and `profiles.standard`. Review the detailed
-[installation guide](docs/INSTALLATION.md) before rerunning it or configuring
-separate bind paths, GPU execution, or a cluster.
-
-The setup `--profile=...` option chooses the backend written into
-`profiles.standard`, which is used when a run does not specify a Nextflow
-profile. The examples below deliberately use `-profile local_docker` or
-`-profile local_singularity` to select an existing named profile directly.
+HPO input bypasses clinical-note extraction, so `--skip-phenotype-images` skips
+the extraction images. This example requires no GPU. See
+[installation and setup](docs/INSTALLATION.md) for Singularity, SLURM, and setup
+reruns.
 
 ### 3. Run one sample with Docker
-
-Replace `/data`, `/refs`, and `/results` with local absolute paths, and ensure
-the output location is writable.
 
 ```bash
 nextflow run main.nf \
@@ -171,52 +85,49 @@ nextflow run main.nf \
   --output_directory /results/sample
 ```
 
-| Argument | Meaning |
-| --- | --- |
-| `-profile local_docker` | Nextflow execution profile; run tasks locally in Docker containers |
-| `--bam` | PipeVar input parameter for the BAM or CRAM aligned-read file |
-| `--ref_fa` | Matching hg38 reference FASTA |
-| `--hpo` | File containing standardized Human Phenotype Ontology codes for the patient's clinical findings |
-| `--type short` | Select the short-read workflow |
-| Omitted `--mode` | Run the supported combined nuclear analysis |
-| `--out_prefix` | Prefix for this sample's output files |
-| `--output_directory` | Directory that receives published results |
-
-Nextflow options use one hyphen, such as `-profile`. PipeVar parameters use two
-hyphens, such as `--bam` and `--ref_fa`.
-
-### 4. Run the same sample with Singularity
-
-Run the same command with `-profile local_singularity` in place of
-`-profile local_docker`. All PipeVar input parameters keep the same meaning.
-Large PhenoGPT2 and PhenoTagger images can be pre-staged as checksum-named,
-read-only SIF files. See
-[Singularity image staging](docs/INSTALLATION.md#pre-staging-large-phenotype-extraction-images).
+`--type short` selects short reads; use `ont` or `pacbio` for those sequencing
+technologies. Without `--mode`, PipeVar runs the small-variant,
+structural/copy-number, and repeat analyses together. For a single analysis
+branch, VCF input, or batch execution, use the
+[running guide](docs/USAGE.md).
 
 ## Results and next steps
 
-The example publishes ranked candidate variants and genes and, for supported
-combined aligned-read routes, an HTML report. Open the HTML report first for a
-human-readable summary. Repeat and mitochondrial evidence are route-dependent;
-mitochondrial candidates remain in a separate prioritized TSV even when a
-combined report incorporates them. These are candidates for expert review
-rather than a diagnosis. See the [output guide](docs/OUTPUTS.md) for exact
-filenames and conditional results.
+The example publishes these files directly into `/results/sample`:
 
-For CSV batch runs, VCF input, long-read analysis, prepared annotations,
-mitochondrial analysis, and cluster examples, continue with
-[Running PipeVar](docs/USAGE.md).
+| File | Use |
+| --- | --- |
+| `sample.variant_html_report.html` | Open first for candidate variants and repeat evidence |
+| `sample.prio.vcf` | Ranked small and structural/copy-number variants for variant-level review |
+| `sample.prio_gene.vcf` | Gene-ranked summary selecting the best candidate variant or pair per gene |
+
+These are candidates for expert review, not a diagnosis. Other routes can
+produce different files, and HTML reports depend on the selected route. See the
+[output guide](docs/OUTPUTS.md) for the complete output descriptions.
+
+For multiple samples, use a [CSV sample sheet](docs/INPUTS.md#choose-a-sample-sheet);
+samples are analyzed independently. [Mitochondrial analysis](docs/USAGE.md#mitochondrial-analysis)
+is optional and publishes a separate prioritized table.
+
+## Documentation
+
+| Task | Guide |
+| --- | --- |
+| Set up resources, Docker, Singularity, or SLURM | [Installation](docs/INSTALLATION.md) |
+| Prepare files or sample sheets | [Inputs](docs/INPUTS.md) |
+| Run other inputs or analyses, or resume a run | [Usage](docs/USAGE.md) |
+| Use clinical notes or configure PhenoGPT2 | [Phenotype extraction](docs/PHENOTYPE_EXTRACTION.md) |
+| Find options or published results | [Parameters](docs/PARAMETERS.md) · [Outputs](docs/OUTPUTS.md) |
+| Understand the analysis or plan resources | [Workflow](docs/WORKFLOW.md) · [Nuclear figures](docs/PIPEVAR_NUCLEAR_FIGURES.md) · [Benchmarks](docs/BENCHMARKS.md) |
 
 ## Status and support
 
-PipeVar 0.5.0 is under active development. This README and the linked guides
-define the documented operator interface.
+PipeVar 0.5.0 is under active development. Report reproducible problems through
+the [GitHub issue tracker](https://github.com/WGLab/PipeVar/issues). Include the
+PipeVar revision, command, profile, Nextflow version, reference build, and
+relevant logs with patient information removed.
 
-Published outputs remain compatible across the simplified refactor, but old
-`-resume` state from `PipeVar_mito` or an earlier `PipeVar_simplified` workflow
-graph is not compatible; start a new run after upgrading.
-
-Report reproducible problems through the
-[PipeVar GitHub issue tracker](https://github.com/WGLab/PipeVar/issues). Include
-the PipeVar revision, command, profile, Nextflow version, container backend,
-reference build, and relevant report or trace excerpts.
+Maintainer references: [code map](workflow.md), [architecture](docs/ARCHITECTURE.md),
+[runtime compatibility](docs/NEXTFLOW_COMPATIBILITY.md),
+[nf-core provenance](docs/NFCORE_MODULES.md), and
+[container scripts](docs/CONTAINER_SCRIPTS.md).

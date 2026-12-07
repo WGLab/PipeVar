@@ -60,7 +60,7 @@ When common structural-variant filtering is enabled, PipeVar also publishes:
 | --- | --- |
 | `*.common_sv_filtered.vcf` | Unmatched records and matches retained below the upstream ceiling |
 | `*.common_sv_removed.vcf` | Matches removed above the upstream ceiling |
-| `*.common_sv_filter.summary.tsv` | Match and retain/remove counts |
+| `*.common_sv_filter.summary.tsv` | Selected catalog, matching thresholds, and match and retain/remove counts |
 
 ## Repeat-analysis outputs
 
@@ -84,6 +84,12 @@ VCF-only and annotation-only routes do not produce read-backed repeat results.
 
 Mitochondrial candidates remain separate from nuclear `.prio.vcf` files and can
 be included in the HTML report when the selected route creates one.
+
+Raw and annotated files retain caller-filtered records for review. The
+prioritized table contains only caller `PASS` records meeting read/VAF QC,
+priority AF, and either predictor threshold; it remains a valid header-only
+table when no records qualify. Annotation tables identify bundled evidence
+sources and truthfully mark HmtVar unavailable.
 
 ## Phenotype outputs
 

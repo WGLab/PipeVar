@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>PipeVar synthetic report preview · DEMO_SYNTHETIC</title><style>:root {
+  color-scheme: light dark;
+  --page: #f1f5f8;
+  --surface: #ffffff;
+  --surface-soft: #f6f8fa;
+  --surface-hover: #edf5f5;
+  --ink: #172c3c;
+  --muted: #526575;
+  --line: #d9e2e9;
+  --accent: #0b6e70;
+  --accent-soft: #e4f2f0;
+  --accent-ink: #07595b;
+  --blue-soft: #eaf1fc;
+  --blue-ink: #24528a;
+  --warning-soft: #fff2d9;
+  --warning-ink: #79500a;
+  --error-soft: #fcebed;
+  --error-ink: #9f263c;
+  --focus: #2683bc;
+  --shadow: 0 4px 18px rgb(24 44 62 / 4%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111b24;
+    --surface: #192631;
+    --surface-soft: #1e2d39;
+    --surface-hover: #243d43;
+    --ink: #e3edf4;
+    --muted: #a4b7c6;
+    --line: #344654;
+    --accent: #72ccc4;
+    --accent-soft: #203f40;
+    --accent-ink: #9bdfd8;
+    --blue-soft: #24394e;
+    --blue-ink: #b1d0fc;
+    --warning-soft: #40351e;
+    --warning-ink: #f0ce89;
+    --error-soft: #422b36;
+    --error-ink: #f3b6bf;
+    --focus: #8abfe8;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+button, input, select { font: inherit; }
+button { color: inherit; }
+[hidden] { display: none !important; }
+a { color: var(--accent-ink); text-underline-offset: 3px; }
+button, a, input, summary { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+button { cursor: pointer; }
+.report { max-width: 1600px; margin: 0 auto; padding: 28px 32px 36px; }
+.report > header { margin-bottom: 22px; }
+.eyebrow { margin: 0 0 5px; color: var(--accent-ink); font-size: 12px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 0; color: var(--ink); font-size: clamp(24px, 2.7vw, 34px); line-height: 1.2; letter-spacing: -.025em; font-weight: 650; }
+h2 { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 650; letter-spacing: -.01em; }
+h3 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+p { margin: 0; }
+.subtitle { margin-top: 8px; color: var(--muted); max-width: 90ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 9px; color: var(--muted); font-size: 12px; }
+.meta strong { color: var(--ink); font-weight: 650; }
+.subtitle .meta { display: inline; margin: 0 0 0 8px; }
+.preview-banner { margin: 18px 0 20px; padding: 11px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 7px; background: var(--surface); color: var(--muted); font-size: 13px; }
+.preview-banner strong { color: var(--ink); }
+.report nav, .tabs, [role="tablist"] { display: flex; gap: 5px; flex-wrap: wrap; align-items: stretch; margin: 0 0 16px; }
+.tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tab:hover { background: var(--surface); color: var(--ink); }
+.tab.active, .tab[aria-selected="true"] { border-color: var(--line); background: var(--surface); color: var(--accent-ink); box-shadow: var(--shadow); }
+.tab span { font-variant-numeric: tabular-nums; }
+.tab .count, .tab .tab-count { display: inline-block; padding: 1px 7px; background: var(--surface-soft); border-radius: 5px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.tab.active .count, .tab.active .tab-count { background: var(--accent-soft); color: var(--accent-ink); }
+.panel { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.panel-heading { padding: 20px 22px 14px; }
+.panel-heading p { color: var(--muted); margin-top: 5px; font-size: 13px; max-width: 100ch; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 18px; padding: 0 22px 15px; }
+.toolbar label { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+.search { width: min(340px, 100%); padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--ink); font-size: 13px; }
+.search::placeholder { color: var(--muted); opacity: 1; }
+.search:focus { background: var(--surface); }
+.result-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.table-scroll { overflow: auto; max-height: 66vh; min-height: 0; border-top: 1px solid var(--line); overscroll-behavior: contain; scrollbar-color: var(--line) transparent; }
+.report-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px; }
+.report-table th { position: sticky; top: 0; z-index: 2; padding: 0; background: var(--surface-soft); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.report-table th:not(:has(.sort-button)) { padding: 10px 12px; }
+.sort-button { display: flex; gap: 6px; align-items: center; width: 100%; padding: 10px 12px; color: inherit; font-size: inherit; font-weight: inherit; white-space: nowrap; text-align: left; border: 0; background: transparent; }
+.sort-button::after { content: "Sort"; color: var(--muted); font-size: 11px; font-weight: 400; opacity: 0; }
+.sort-button:hover::after, .sort-button:focus-visible::after { opacity: .75; }
+.sort-button > [aria-hidden="true"] { display: none; }
+th[aria-sort="ascending"] .sort-button::after { content: "Asc"; color: var(--accent-ink); font-weight: 600; opacity: 1; }
+th[aria-sort="descending"] .sort-button::after { content: "Desc"; color: var(--accent-ink); font-weight: 600; opacity: 1; }
+.sort-button:hover { background: var(--surface-hover); color: var(--ink); }
+.report-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.report-table .summary-row td { font-variant-numeric: tabular-nums; }
+.record-group:nth-of-type(even) .summary-row { background: var(--surface-soft); }
+.record-group .summary-row:hover { background: var(--surface-hover); }
+.record-group.is-expanded .summary-row { background: var(--accent-soft); }
+.record-group:last-of-type > tr:last-child td { border-bottom: 0; }
+.report-table td:first-child { white-space: nowrap; }
+.report-table .summary-row td:last-child { width: 96px; }
+.evidence-toggle { padding: 3px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--accent-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.evidence-toggle:hover { background: var(--accent-soft); border-color: var(--accent); }
+.evidence-toggle[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.report-table .evidence-row > td { padding: 18px 22px 20px; background: var(--surface-soft); }
+.detail-grid { display: block; margin-bottom: 0; }
+.detail-grid > section, .detail-grid > div { min-width: 0; }
+.detail-grid > h3:not(:first-child), .detail-grid > .raw:not(:first-child) { margin-top: 18px; }
+.detail-grid ul { margin: 0; padding-left: 18px; }
+.field-list { min-width: 0; }
+.field-list dl, dl.field-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 8px 26px; margin: 0; }
+.field-list > div { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 2fr); gap: 10px; min-width: 0; }
+.field-list dt { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.field-list dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.raw { min-width: 0; }
+.raw pre, pre.raw { max-height: 280px; overflow: auto; margin: 8px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; tab-size: 2; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .92em; }
+summary { color: var(--accent-ink); cursor: pointer; font-weight: 600; }
+details + details { margin-top: 12px; }
+details[open] > summary { margin-bottom: 10px; }
+.badge, .status { display: inline-block; padding: 2px 7px; border-radius: 4px; background: var(--surface-soft); color: var(--muted); font-size: 12px; line-height: 1.4; white-space: nowrap; font-weight: 500; }
+.badge.accent, .status.loaded, .status.present, .status.ok { background: var(--accent-soft); color: var(--accent-ink); }
+.badge.blue, .badge.sv { background: var(--blue-soft); color: var(--blue-ink); }
+.status.warning, .status.missing, .badge.warning { background: var(--warning-soft); color: var(--warning-ink); }
+.status.error, .badge.error { background: var(--error-soft); color: var(--error-ink); }
+.note { color: var(--muted); font-size: 12px; }
+.panel > .note, .panel > .empty, .panel > .empty-search, .panel > details { margin: 0 22px 18px; }
+.note strong { color: var(--ink); font-weight: 600; }
+.empty, .empty-search { padding: 18px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+.empty strong { display: block; color: var(--ink); margin-bottom: 5px; }
+.provenance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 22px; padding: 0 22px 22px; }
+.provenance-grid section { min-width: 0; }
+#provenance > h3 { margin: 18px 22px 10px; }
+#provenance > .field-list, #provenance > .input-list { margin: 0 22px 22px; }
+.input-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.input-item { display: grid; grid-template-columns: minmax(135px, 1fr) minmax(0, 2fr) minmax(110px, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.input-item strong { font-weight: 600; }
+.input-item span { overflow-wrap: anywhere; }
+.input-item span:last-child { color: var(--muted); }
+.panel > .status { display: block; margin: 0 22px 20px; padding: 14px; white-space: normal; }
+.status.status-error { background: var(--error-soft); color: var(--error-ink); }
+.filter-rules p { margin-top: 8px; color: var(--muted); font-size: 13px; max-width: 110ch; }
+.warnings ul { padding-left: 20px; color: var(--muted); font-size: 13px; }
+.warnings li + li { margin-top: 5px; }
+.report footer { margin-top: 16px; color: var(--muted); font-size: 12px; }
+.report footer p + p { margin-top: 5px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.nowrap { white-space: nowrap; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  .report { padding: 18px 12px 24px; }
+  .report nav, .tabs, [role="tablist"] { gap: 4px; }
+  .tab { padding: 9px 10px; }
+  .panel-heading { padding: 16px 14px 12px; }
+  .toolbar { padding: 0 14px 12px; }
+  .toolbar label { width: 100%; }
+  .search { width: 100%; min-width: 0; }
+  .report-table { min-width: 660px; }
+  .report-table td, .sort-button { padding-left: 10px; padding-right: 10px; }
+  .report-table .evidence-row > td { padding: 14px; }
+  .panel > .note, .panel > .empty, .panel > .empty-search, .panel > details { margin-left: 14px; margin-right: 14px; }
+  .provenance-grid { padding: 0 14px 16px; }
+  #provenance > h3 { margin-left: 14px; margin-right: 14px; }
+  #provenance > .field-list, #provenance > .input-list, .panel > .status { margin-left: 14px; margin-right: 14px; }
+  .input-item { grid-template-columns: 1fr; gap: 3px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab, .evidence-toggle, .sort-button { transition: background-color .12s ease, color .12s ease; }
+}
+
+@media print {
+  :root { color-scheme: light; --page: #fff; --surface: #fff; --surface-soft: #f5f5f5; --ink: #111; --muted: #444; --line: #ccc; --accent-ink: #111; --shadow: none; }
+  body { font-size: 10pt; }
+  .report { padding: 0; max-width: none; }
+  .report nav, .toolbar, .evidence-toggle, .preview-banner { display: none; }
+  .panel { box-shadow: none; margin-bottom: 16px; }
+  .panel[hidden] { display: block !important; }
+  .table-scroll { overflow: visible; max-height: none; }
+  .report-table th { position: static; }
+  .sort-button::after { display: none; }
+  .record-group { break-inside: avoid; }
+}
+</style></head><body><div class="report"><header class="report-header"><p class="eyebrow">PIPEVAR / VARIANT REVIEW</p><h1>PipeVar synthetic report preview</h1><p class="subtitle">Sample <strong>DEMO_SYNTHETIC</strong><span class="meta"> · All rows, compact view</span></p></header><aside class="preview-banner">Synthetic review preview · fabricated genes, coordinates and evidence. Populated mitochondrial data is a hypothetical all-fields example. No production output is changed.</aside><nav class="tabs" role="tablist" aria-label="Result categories"><button type="button" class="tab active" id="tab-gene" role="tab" aria-controls="gene" aria-selected="true" tabindex="0">Gene / Scenario <span class="badge">3</span></button><button type="button" class="tab" id="tab-nuclear" role="tab" aria-controls="nuclear" aria-selected="false" tabindex="-1">Nuclear <span class="badge">4</span></button><button type="button" class="tab" id="tab-mito" role="tab" aria-controls="mito" aria-selected="false" tabindex="-1">Mitochondrial <span class="badge">1</span></button><button type="button" class="tab" id="tab-repeats" role="tab" aria-controls="repeats" aria-selected="false" tabindex="-1">STR / Repeats <span class="badge">2</span></button><button type="button" class="tab" id="tab-provenance" role="tab" aria-controls="provenance" aria-selected="false" tabindex="-1">Provenance</button></nav><main><section class="panel" id="gene" role="tabpanel" aria-labelledby="tab-gene"><div class="panel-heading"><h2>Gene / Scenario Prioritization</h2></div><p class="note">One gene can have multiple scenarios. Scenario scores retain source-specific ranking rules.</p><div class="toolbar"><label>Search all evidence<input class="search" type="search" data-table="gene-table" placeholder="Gene, variant, annotation…"></label><span class="result-count" data-for="gene-table" aria-live="polite">Showing all 3 scenarios</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="scenarios table"><table class="report-table" data-row-label="scenarios" id="gene-table"><caption class="sr-only">scenarios</caption><thead><tr><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Rank<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Gene<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Category<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Members<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Scenario score<span aria-hidden="true"> ↕</span></button></th><th scope="col">Evidence</th></tr></thead><tbody class="record-group" data-original="0"><tr class="summary-row"><td data-sort="1">1</td><td data-sort="DEMO1">DEMO1</td><td data-sort="RankVar_AD">RankVar_AD</td><td data-sort="1">1</td><td data-sort="0.95">0.95</td><td><button type="button" class="evidence-toggle" data-target="gene-table-evidence-0" aria-controls="gene-table-evidence-0" aria-expanded="false">Expand<span class="sr-only"> evidence for record 1</span></button></td></tr><tr class="evidence-row" id="gene-table-evidence-0" hidden><td colspan="6"><div class="detail-grid"><dl class="field-list"><div><dt>RANK</dt><dd>1</dd></div><div><dt>GENE</dt><dd>DEMO1</dd></div><div><dt>PRIORITY_TIER</dt><dd>RankVar_AD</dd></div><div><dt>MAX_SCORE</dt><dd>0.95</dd></div><div><dt>RANKVAR</dt><dd>0.95</dd></div><div><dt>RANKSCORE</dt><dd>—</dd></div><div><dt>PHENOSV</dt><dd>—</dd></div></dl><h3>Scenario members · 1</h3><section class="raw"><h3>Member 1 · complete original VCF record</h3><pre>chr1	100100	DEMO_AD	A	G	60	PASS	Gene=DEMO1;PRIO_RANK=1;PRIO_TIER=1;PRIO_CAT=RankVar_AD;PRIO_MAX_SCORE=0.95;PRIO_GROUP_SIZE=1;SOURCE=rankvar;MODEL=Dominant;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;RANK_VAR=0.95;NOTE=SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_&lt;script&gt;not executable&lt;/script&gt; &amp; &quot;quoted&quot; EVIDENCE_END_123	GT:DP:PS	0/1:100:200</pre></section></div></td></tr></tbody><tbody class="record-group" data-original="1"><tr class="summary-row"><td data-sort="2">2</td><td data-sort="DEMO2">DEMO2</td><td data-sort="RankVar_AR+RankVar_AR">RankVar_AR+RankVar_AR</td><td data-sort="2">2</td><td data-sort="0.85">0.85</td><td><button type="button" class="evidence-toggle" data-target="gene-table-evidence-1" aria-controls="gene-table-evidence-1" aria-expanded="false">Expand<span class="sr-only"> evidence for record 2</span></button></td></tr><tr class="evidence-row" id="gene-table-evidence-1" hidden><td colspan="6"><div class="detail-grid"><dl class="field-list"><div><dt>RANK</dt><dd>2</dd></div><div><dt>GENE</dt><dd>DEMO2</dd></div><div><dt>PRIORITY_TIER</dt><dd>RankVar_AR+RankVar_AR</dd></div><div><dt>MAX_SCORE</dt><dd>0.85</dd></div><div><dt>RANKVAR</dt><dd>.9,.8</dd></div><div><dt>RANKSCORE</dt><dd>—</dd></div><div><dt>PHENOSV</dt><dd>—</dd></div></dl><h3>Scenario members · 2</h3><section class="raw"><h3>Member 1 · complete original VCF record</h3><pre>chr2	200100	DEMO_PAIR_A	C	T	60	PASS	Gene=DEMO2;PRIO_RANK=2;PRIO_TIER=1;PRIO_CAT=RankVar_AR+RankVar_AR;PRIO_MAX_SCORE=0.85;PRIO_GROUP_SIZE=2;SOURCE=rankvar;MODEL=Recessive;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;RANK_VAR=0.9	GT:DP:PS	1|0:100:200</pre></section><section class="raw"><h3>Member 2 · complete original VCF record</h3><pre>chr2	200900	DEMO_PAIR_B	G	A	60	PASS	Gene=DEMO2;PRIO_RANK=2;PRIO_TIER=1;PRIO_CAT=RankVar_AR+RankVar_AR;PRIO_MAX_SCORE=0.85;PRIO_GROUP_SIZE=2;SOURCE=rankvar;MODEL=Recessive;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;RANK_VAR=0.8	GT:DP:PS	0|1:100:200</pre></section></div></td></tr></tbody><tbody class="record-group" data-original="2"><tr class="summary-row"><td data-sort="3">3</td><td data-sort="DEMO3">DEMO3</td><td data-sort="PhenoSV_AD">PhenoSV_AD</td><td data-sort="1">1</td><td data-sort="0.7">0.7</td><td><button type="button" class="evidence-toggle" data-target="gene-table-evidence-2" aria-controls="gene-table-evidence-2" aria-expanded="false">Expand<span class="sr-only"> evidence for record 3</span></button></td></tr><tr class="evidence-row" id="gene-table-evidence-2" hidden><td colspan="6"><div class="detail-grid"><dl class="field-list"><div><dt>RANK</dt><dd>3</dd></div><div><dt>GENE</dt><dd>DEMO3</dd></div><div><dt>PRIORITY_TIER</dt><dd>PhenoSV_AD</dd></div><div><dt>MAX_SCORE</dt><dd>0.7</dd></div><div><dt>RANKVAR</dt><dd>—</dd></div><div><dt>RANKSCORE</dt><dd>—</dd></div><div><dt>PHENOSV</dt><dd>0.7</dd></div></dl><h3>Scenario members · 1</h3><section class="raw"><h3>Member 1 · complete original VCF record</h3><pre>chr3	300100	DEMO_DEL	N	&lt;DEL&gt;	60	PASS	Gene=DEMO3;PRIO_RANK=3;PRIO_TIER=1;PRIO_CAT=PhenoSV_AD;PRIO_MAX_SCORE=0.7;PRIO_GROUP_SIZE=1;SOURCE=phenosv;MODEL=Dominant;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;PHENO_SCORE=0.7;PHENOSV_GENE=DEMO3;END=305099;SVLEN=-5000;SVTYPE=DEL;PIPEVAR_SVTYPE=DEL	GT:DP:PS	0/1:100:200</pre></section></div></td></tr></tbody></table></div><p class="empty-search" data-for="gene-table" hidden>No matching records. Clear the search to show all rows.</p></section><section class="panel" id="nuclear" role="tabpanel" aria-labelledby="tab-nuclear" hidden><div class="panel-heading"><h2>Prioritized Nuclear Variants</h2></div><p class="note">Scenario score is copied to each member; individual source scores are in Evidence. Distinct records can share a scenario or event.</p><details class="warnings"><summary>Input notes / producer warnings (1)</summary><ul><li>Sole-sample fallback: VCF sample &#x27;SAMPLE&#x27; used for report sample &#x27;DEMO_SYNTHETIC&#x27;.</li></ul></details><div class="toolbar"><label>Search all evidence<input class="search" type="search" data-table="nuclear-table" placeholder="Gene, variant, annotation…"></label><span class="result-count" data-for="nuclear-table" aria-live="polite">Showing all 4 variants</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="variants table"><table class="report-table" data-row-label="variants" id="nuclear-table"><caption class="sr-only">variants</caption><thead><tr><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Rank<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Gene<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Variant / event<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">GT<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Category<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Scenario score<span aria-hidden="true"> ↕</span></button></th><th scope="col">Evidence</th></tr></thead><tbody class="record-group" data-original="0"><tr class="summary-row"><td data-sort="1">1</td><td data-sort="DEMO1">DEMO1</td><td data-sort="chr1:100100 A&gt;G">chr1:100100 A&gt;G</td><td data-sort="0/1">0/1</td><td data-sort="RankVar_AD">RankVar_AD</td><td data-sort="0.95">0.95</td><td><button type="button" class="evidence-toggle" data-target="nuclear-table-evidence-0" aria-controls="nuclear-table-evidence-0" aria-expanded="false">Expand<span class="sr-only"> evidence for record 1</span></button></td></tr><tr class="evidence-row" id="nuclear-table-evidence-0" hidden><td colspan="7"><div class="detail-grid"><dl class="field-list"><div><dt>Chrom</dt><dd>chr1</dd></div><div><dt>Pos</dt><dd>100100</dd></div><div><dt>Ref</dt><dd>A</dd></div><div><dt>Alt</dt><dd>G</dd></div><div><dt>Rank</dt><dd>1</dd></div><div><dt>Gene</dt><dd>DEMO1</dd></div><div><dt>Category</dt><dd>RankVar_AD</dd></div><div><dt>Scenario score</dt><dd>0.95</dd></div><div><dt>GT</dt><dd>0/1</dd></div><div><dt>FILTER</dt><dd>PASS</dd></div><div><dt>QUAL</dt><dd>60</dd></div><div><dt>Source</dt><dd>rankvar</dd></div><div><dt>Model</dt><dd>Dominant</dd></div><div><dt>Scenario members</dt><dd>1</dd></div></dl><h3>Individual source scores</h3><dl class="field-list"><div><dt>RankVar</dt><dd>0.95</dd></div></dl><h3>All INFO annotations</h3><dl class="field-list"><div><dt>Gene</dt><dd>DEMO1</dd></div><div><dt>PRIO_RANK</dt><dd>1</dd></div><div><dt>PRIO_TIER</dt><dd>1</dd></div><div><dt>PRIO_CAT</dt><dd>RankVar_AD</dd></div><div><dt>PRIO_MAX_SCORE</dt><dd>0.95</dd></div><div><dt>PRIO_GROUP_SIZE</dt><dd>1</dd></div><div><dt>SOURCE</dt><dd>rankvar</dd></div><div><dt>MODEL</dt><dd>Dominant</dd></div><div><dt>PIPEVAR_GNOMAD_AF</dt><dd>0</dd></div><div><dt>PIPEVAR_GNOMAD_SOURCE</dt><dd>GNOMAD41_MISSING_AS_ZERO</dd></div><div><dt>RANK_VAR</dt><dd>0.95</dd></div><div><dt>NOTE</dt><dd>SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_&lt;script&gt;not executable&lt;/script&gt; &amp; &quot;quoted&quot; EVIDENCE_END_123</dd></div></dl><h3>Selected sample FORMAT fields</h3><dl class="field-list"><div><dt>GT</dt><dd>0/1</dd></div><div><dt>DP</dt><dd>100</dd></div><div><dt>PS</dt><dd>200</dd></div></dl><section class="raw"><h3>Complete original VCF record</h3><pre>chr1	100100	DEMO_AD	A	G	60	PASS	Gene=DEMO1;PRIO_RANK=1;PRIO_TIER=1;PRIO_CAT=RankVar_AD;PRIO_MAX_SCORE=0.95;PRIO_GROUP_SIZE=1;SOURCE=rankvar;MODEL=Dominant;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;RANK_VAR=0.95;NOTE=SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_&lt;script&gt;not executable&lt;/script&gt; &amp; &quot;quoted&quot; EVIDENCE_END_123	GT:DP:PS	0/1:100:200</pre></section></div></td></tr></tbody><tbody class="record-group" data-original="1"><tr class="summary-row"><td data-sort="2">2</td><td data-sort="DEMO2">DEMO2</td><td data-sort="chr2:200100 C&gt;T">chr2:200100 C&gt;T</td><td data-sort="1|0">1|0</td><td data-sort="RankVar_AR+RankVar_AR">RankVar_AR+RankVar_AR</td><td data-sort="0.85">0.85</td><td><button type="button" class="evidence-toggle" data-target="nuclear-table-evidence-1" aria-controls="nuclear-table-evidence-1" aria-expanded="false">Expand<span class="sr-only"> evidence for record 2</span></button></td></tr><tr class="evidence-row" id="nuclear-table-evidence-1" hidden><td colspan="7"><div class="detail-grid"><dl class="field-list"><div><dt>Chrom</dt><dd>chr2</dd></div><div><dt>Pos</dt><dd>200100</dd></div><div><dt>Ref</dt><dd>C</dd></div><div><dt>Alt</dt><dd>T</dd></div><div><dt>Rank</dt><dd>2</dd></div><div><dt>Gene</dt><dd>DEMO2</dd></div><div><dt>Category</dt><dd>RankVar_AR+RankVar_AR</dd></div><div><dt>Scenario score</dt><dd>0.85</dd></div><div><dt>GT</dt><dd>1|0</dd></div><div><dt>FILTER</dt><dd>PASS</dd></div><div><dt>QUAL</dt><dd>60</dd></div><div><dt>Source</dt><dd>rankvar</dd></div><div><dt>Model</dt><dd>Recessive</dd></div><div><dt>Scenario members</dt><dd>2</dd></div></dl><h3>Individual source scores</h3><dl class="field-list"><div><dt>RankVar</dt><dd>0.9</dd></div></dl><h3>All INFO annotations</h3><dl class="field-list"><div><dt>Gene</dt><dd>DEMO2</dd></div><div><dt>PRIO_RANK</dt><dd>2</dd></div><div><dt>PRIO_TIER</dt><dd>1</dd></div><div><dt>PRIO_CAT</dt><dd>RankVar_AR+RankVar_AR</dd></div><div><dt>PRIO_MAX_SCORE</dt><dd>0.85</dd></div><div><dt>PRIO_GROUP_SIZE</dt><dd>2</dd></div><div><dt>SOURCE</dt><dd>rankvar</dd></div><div><dt>MODEL</dt><dd>Recessive</dd></div><div><dt>PIPEVAR_GNOMAD_AF</dt><dd>0</dd></div><div><dt>PIPEVAR_GNOMAD_SOURCE</dt><dd>GNOMAD41_MISSING_AS_ZERO</dd></div><div><dt>RANK_VAR</dt><dd>0.9</dd></div></dl><h3>Selected sample FORMAT fields</h3><dl class="field-list"><div><dt>GT</dt><dd>1|0</dd></div><div><dt>DP</dt><dd>100</dd></div><div><dt>PS</dt><dd>200</dd></div></dl><section class="raw"><h3>Complete original VCF record</h3><pre>chr2	200100	DEMO_PAIR_A	C	T	60	PASS	Gene=DEMO2;PRIO_RANK=2;PRIO_TIER=1;PRIO_CAT=RankVar_AR+RankVar_AR;PRIO_MAX_SCORE=0.85;PRIO_GROUP_SIZE=2;SOURCE=rankvar;MODEL=Recessive;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;RANK_VAR=0.9	GT:DP:PS	1|0:100:200</pre></section></div></td></tr></tbody><tbody class="record-group" data-original="2"><tr class="summary-row"><td data-sort="2">2</td><td data-sort="DEMO2">DEMO2</td><td data-sort="chr2:200900 G&gt;A">chr2:200900 G&gt;A</td><td data-sort="0|1">0|1</td><td data-sort="RankVar_AR+RankVar_AR">RankVar_AR+RankVar_AR</td><td data-sort="0.85">0.85</td><td><button type="button" class="evidence-toggle" data-target="nuclear-table-evidence-2" aria-controls="nuclear-table-evidence-2" aria-expanded="false">Expand<span class="sr-only"> evidence for record 3</span></button></td></tr><tr class="evidence-row" id="nuclear-table-evidence-2" hidden><td colspan="7"><div class="detail-grid"><dl class="field-list"><div><dt>Chrom</dt><dd>chr2</dd></div><div><dt>Pos</dt><dd>200900</dd></div><div><dt>Ref</dt><dd>G</dd></div><div><dt>Alt</dt><dd>A</dd></div><div><dt>Rank</dt><dd>2</dd></div><div><dt>Gene</dt><dd>DEMO2</dd></div><div><dt>Category</dt><dd>RankVar_AR+RankVar_AR</dd></div><div><dt>Scenario score</dt><dd>0.85</dd></div><div><dt>GT</dt><dd>0|1</dd></div><div><dt>FILTER</dt><dd>PASS</dd></div><div><dt>QUAL</dt><dd>60</dd></div><div><dt>Source</dt><dd>rankvar</dd></div><div><dt>Model</dt><dd>Recessive</dd></div><div><dt>Scenario members</dt><dd>2</dd></div></dl><h3>Individual source scores</h3><dl class="field-list"><div><dt>RankVar</dt><dd>0.8</dd></div></dl><h3>All INFO annotations</h3><dl class="field-list"><div><dt>Gene</dt><dd>DEMO2</dd></div><div><dt>PRIO_RANK</dt><dd>2</dd></div><div><dt>PRIO_TIER</dt><dd>1</dd></div><div><dt>PRIO_CAT</dt><dd>RankVar_AR+RankVar_AR</dd></div><div><dt>PRIO_MAX_SCORE</dt><dd>0.85</dd></div><div><dt>PRIO_GROUP_SIZE</dt><dd>2</dd></div><div><dt>SOURCE</dt><dd>rankvar</dd></div><div><dt>MODEL</dt><dd>Recessive</dd></div><div><dt>PIPEVAR_GNOMAD_AF</dt><dd>0</dd></div><div><dt>PIPEVAR_GNOMAD_SOURCE</dt><dd>GNOMAD41_MISSING_AS_ZERO</dd></div><div><dt>RANK_VAR</dt><dd>0.8</dd></div></dl><h3>Selected sample FORMAT fields</h3><dl class="field-list"><div><dt>GT</dt><dd>0|1</dd></div><div><dt>DP</dt><dd>100</dd></div><div><dt>PS</dt><dd>200</dd></div></dl><section class="raw"><h3>Complete original VCF record</h3><pre>chr2	200900	DEMO_PAIR_B	G	A	60	PASS	Gene=DEMO2;PRIO_RANK=2;PRIO_TIER=1;PRIO_CAT=RankVar_AR+RankVar_AR;PRIO_MAX_SCORE=0.85;PRIO_GROUP_SIZE=2;SOURCE=rankvar;MODEL=Recessive;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;RANK_VAR=0.8	GT:DP:PS	0|1:100:200</pre></section></div></td></tr></tbody><tbody class="record-group" data-original="3"><tr class="summary-row"><td data-sort="3">3</td><td data-sort="DEMO3">DEMO3</td><td data-sort="chr3:300100–305099 DEL">chr3:300100–305099 DEL</td><td data-sort="0/1">0/1</td><td data-sort="PhenoSV_AD">PhenoSV_AD</td><td data-sort="0.7">0.7</td><td><button type="button" class="evidence-toggle" data-target="nuclear-table-evidence-3" aria-controls="nuclear-table-evidence-3" aria-expanded="false">Expand<span class="sr-only"> evidence for record 4</span></button></td></tr><tr class="evidence-row" id="nuclear-table-evidence-3" hidden><td colspan="7"><div class="detail-grid"><dl class="field-list"><div><dt>Chrom</dt><dd>chr3</dd></div><div><dt>Pos</dt><dd>300100</dd></div><div><dt>Ref</dt><dd>N</dd></div><div><dt>Alt</dt><dd>&lt;DEL&gt;</dd></div><div><dt>Rank</dt><dd>3</dd></div><div><dt>Gene</dt><dd>DEMO3</dd></div><div><dt>Category</dt><dd>PhenoSV_AD</dd></div><div><dt>Scenario score</dt><dd>0.7</dd></div><div><dt>GT</dt><dd>0/1</dd></div><div><dt>FILTER</dt><dd>PASS</dd></div><div><dt>QUAL</dt><dd>60</dd></div><div><dt>Source</dt><dd>phenosv</dd></div><div><dt>Model</dt><dd>Dominant</dd></div><div><dt>Scenario members</dt><dd>1</dd></div></dl><h3>Individual source scores</h3><dl class="field-list"><div><dt>PhenoSV event</dt><dd>0.7</dd></div></dl><h3>All INFO annotations</h3><dl class="field-list"><div><dt>Gene</dt><dd>DEMO3</dd></div><div><dt>PRIO_RANK</dt><dd>3</dd></div><div><dt>PRIO_TIER</dt><dd>1</dd></div><div><dt>PRIO_CAT</dt><dd>PhenoSV_AD</dd></div><div><dt>PRIO_MAX_SCORE</dt><dd>0.7</dd></div><div><dt>PRIO_GROUP_SIZE</dt><dd>1</dd></div><div><dt>SOURCE</dt><dd>phenosv</dd></div><div><dt>MODEL</dt><dd>Dominant</dd></div><div><dt>PIPEVAR_GNOMAD_AF</dt><dd>0</dd></div><div><dt>PIPEVAR_GNOMAD_SOURCE</dt><dd>GNOMAD41_MISSING_AS_ZERO</dd></div><div><dt>PHENO_SCORE</dt><dd>0.7</dd></div><div><dt>PHENOSV_GENE</dt><dd>DEMO3</dd></div><div><dt>END</dt><dd>305099</dd></div><div><dt>SVLEN</dt><dd>-5000</dd></div><div><dt>SVTYPE</dt><dd>DEL</dd></div><div><dt>PIPEVAR_SVTYPE</dt><dd>DEL</dd></div></dl><h3>Selected sample FORMAT fields</h3><dl class="field-list"><div><dt>GT</dt><dd>0/1</dd></div><div><dt>DP</dt><dd>100</dd></div><div><dt>PS</dt><dd>200</dd></div></dl><section class="raw"><h3>Complete original VCF record</h3><pre>chr3	300100	DEMO_DEL	N	&lt;DEL&gt;	60	PASS	Gene=DEMO3;PRIO_RANK=3;PRIO_TIER=1;PRIO_CAT=PhenoSV_AD;PRIO_MAX_SCORE=0.7;PRIO_GROUP_SIZE=1;SOURCE=phenosv;MODEL=Dominant;PIPEVAR_GNOMAD_AF=0;PIPEVAR_GNOMAD_SOURCE=GNOMAD41_MISSING_AS_ZERO;PHENO_SCORE=0.7;PHENOSV_GENE=DEMO3;END=305099;SVLEN=-5000;SVTYPE=DEL;PIPEVAR_SVTYPE=DEL	GT:DP:PS	0/1:100:200</pre></section></div></td></tr></tbody></table></div><p class="empty-search" data-for="nuclear-table" hidden>No matching records. Clear the search to show all rows.</p></section><section class="panel" id="mito" role="tabpanel" aria-labelledby="tab-mito" hidden><div class="panel-heading"><h2>Mitochondrial Variants</h2></div><p class="note">Showing rows from the prioritized input. Caller AF is displayed as a percentage; the original fraction is in Evidence.</p><details class="filter-rules"><summary>Filter rules</summary><p>Current upstream priority rule requires all three: caller AF &gt; 0.5, APOGEE2 &gt; 0.5, and MitoTip &gt; 12.66. Missing scores are treated as zero upstream. The renderer displays supplied rows; it does not apply these filters.</p><p>Support score/class is a local rule-based annotation, not a clinical classification. Excluded candidates and counts are not supplied.</p></details><div class="toolbar"><label>Search all evidence<input class="search" type="search" data-table="mito-table" placeholder="Gene, variant, annotation…"></label><span class="result-count" data-for="mito-table" aria-live="polite">Showing all 1 mitochondrial records</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="mitochondrial records table"><table class="report-table" data-row-label="mitochondrial records" id="mito-table"><caption class="sr-only">mitochondrial records</caption><thead><tr><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Variant<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Gene<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Caller AF<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="number">Depth<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Prediction scores<span aria-hidden="true"> ↕</span></button></th><th scope="col">Evidence</th></tr></thead><tbody class="record-group" data-original="0"><tr class="summary-row"><td data-sort="chrM:1000 A&gt;G">chrM:1000 A&gt;G</td><td data-sort="DEMO_MT">DEMO_MT</td><td data-sort="72%">72%</td><td data-sort="250">250</td><td data-sort="APOGEE2 0.83 · MitoTip 16.2">APOGEE2 0.83 · MitoTip 16.2</td><td><button type="button" class="evidence-toggle" data-target="mito-table-evidence-0" aria-controls="mito-table-evidence-0" aria-expanded="false">Expand<span class="sr-only"> evidence for record 1</span></button></td></tr><tr class="evidence-row" id="mito-table-evidence-0" hidden><td colspan="6"><div class="detail-grid"><h3>Complete mitochondrial source fields</h3><dl class="field-list"><div><dt>chrom</dt><dd>chrM</dd></div><div><dt>pos</dt><dd>1000</dd></div><div><dt>ref</dt><dd>A</dd></div><div><dt>alt</dt><dd>G</dd></div><div><dt>variant_key</dt><dd>chrM|1000|A|G</dd></div><div><dt>gene_symbol</dt><dd>DEMO_MT</dd></div><div><dt>feature_type</dt><dd>hypothetical</dd></div><div><dt>variant_class_mito</dt><dd>hypothetical</dd></div><div><dt>caller_filter</dt><dd>PASS</dd></div><div><dt>caller_qual</dt><dd>60</dd></div><div><dt>caller_dp</dt><dd>250</dd></div><div><dt>caller_ref_ad</dt><dd>70</dd></div><div><dt>caller_alt_ad</dt><dd>180</dd></div><div><dt>caller_af</dt><dd>0.72</dd></div><div><dt>caller_tlod</dt><dd>—</dd></div><div><dt>apogee2_score</dt><dd>0.83</dd></div><div><dt>apogee2_probability</dt><dd>—</dd></div><div><dt>apogee2_pred</dt><dd>—</dd></div><div><dt>tapogee_score</dt><dd>—</dd></div><div><dt>tapogee_unbiased_score</dt><dd>—</dd></div><div><dt>mitotip_score</dt><dd>16.2</dd></div><div><dt>mitotip_quartile</dt><dd>—</dd></div><div><dt>mitotip_count</dt><dd>—</dd></div><div><dt>mitotip_percentage</dt><dd>—</dd></div><div><dt>mitotip_status</dt><dd>—</dd></div><div><dt>mitomap_entry_count</dt><dd>—</dd></div><div><dt>mitomap_reported_pathogenic</dt><dd>—</dd></div><div><dt>mitomap_reported_polymorphism</dt><dd>—</dd></div><div><dt>mitomap_disease_status_summary</dt><dd>—</dd></div><div><dt>mitomap_disease_name_summary</dt><dd>—</dd></div><div><dt>mitomap_heteroplasmy_summary</dt><dd>—</dd></div><div><dt>mitomap_homoplasmy_summary</dt><dd>—</dd></div><div><dt>mitomap_citation_count_max</dt><dd>—</dd></div><div><dt>mitomap_source_tables</dt><dd>—</dd></div><div><dt>mitomap_status</dt><dd>—</dd></div><div><dt>embedded_mitomap_status</dt><dd>—</dd></div><div><dt>embedded_mitomap_clinical_info</dt><dd>—</dd></div><div><dt>clinvar_clnsig</dt><dd>—</dd></div><div><dt>hgvs</dt><dd>—</dd></div><div><dt>functional_effect_general</dt><dd>—</dd></div><div><dt>functional_effect_detailed</dt><dd>Hypothetical all-fields example; fabricated predictor combination, not a biological finding. SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_&lt;script&gt;not executable&lt;/script&gt; &amp; &quot;quoted&quot; EVIDENCE_END_123</dd></div><div><dt>hmtvar_status</dt><dd>—</dd></div><div><dt>mito_annotation_sources</dt><dd>SYNTHETIC_HYPOTHETICAL_ALL_FIELDS</dd></div><div><dt>mt_pass_af</dt><dd>yes</dd></div><div><dt>mt_pass_apogee2</dt><dd>yes</dd></div><div><dt>mt_pass_mitotip</dt><dd>yes</dd></div><div><dt>mt_priority_reason</dt><dd>caller_af&gt;0.5;apogee2_score&gt;0.5;mitotip_score&gt;12.66</dd></div><div><dt>mt_support_score</dt><dd>1.44</dd></div><div><dt>mt_support_class</dt><dd>low</dd></div></dl><section class="raw"><h3>Original TSV record</h3><pre>chrom	pos	ref	alt	variant_key	gene_symbol	feature_type	variant_class_mito	caller_filter	caller_qual	caller_dp	caller_ref_ad	caller_alt_ad	caller_af	caller_tlod	apogee2_score	apogee2_probability	apogee2_pred	tapogee_score	tapogee_unbiased_score	mitotip_score	mitotip_quartile	mitotip_count	mitotip_percentage	mitotip_status	mitomap_entry_count	mitomap_reported_pathogenic	mitomap_reported_polymorphism	mitomap_disease_status_summary	mitomap_disease_name_summary	mitomap_heteroplasmy_summary	mitomap_homoplasmy_summary	mitomap_citation_count_max	mitomap_source_tables	mitomap_status	embedded_mitomap_status	embedded_mitomap_clinical_info	clinvar_clnsig	hgvs	functional_effect_general	functional_effect_detailed	hmtvar_status	mito_annotation_sources	mt_pass_af	mt_pass_apogee2	mt_pass_mitotip	mt_priority_reason	mt_support_score	mt_support_class
+chrM	1000	A	G	chrM|1000|A|G	DEMO_MT	hypothetical	hypothetical	PASS	60	250	70	180	0.72	.	0.83	.	.	.	.	16.2	.	.	.	.	.	.	.	.	.	.	.	.	.	.	.	.	.	.	.	Hypothetical all-fields example; fabricated predictor combination, not a biological finding. SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_SYNTHETIC_ANNOTATION_&lt;script&gt;not executable&lt;/script&gt; &amp; &quot;quoted&quot; EVIDENCE_END_123	.	SYNTHETIC_HYPOTHETICAL_ALL_FIELDS	yes	yes	yes	caller_af&gt;0.5;apogee2_score&gt;0.5;mitotip_score&gt;12.66	1.44	low</pre></section></div></td></tr></tbody></table></div><p class="empty-search" data-for="mito-table" hidden>No matching records. Clear the search to show all rows.</p></section><section class="panel" id="repeats" role="tabpanel" aria-labelledby="tab-repeats" hidden><div class="panel-heading"><h2>STR / Repeat Expansions · ExpansionHunter</h2></div><p class="note">Flagged upstream by configured thresholds; this is not a new clinical classification. ExpansionHunter uses &gt;= thresholds; machine-readable cutoffs and motifs are not included in the selected input.</p><details class="producer-messages"><summary>Producer messages</summary><section class="raw"><h3>Source messages</h3><pre>FLAGGED: Synthetic demonstration loci meet configured thresholds.
+
+--- Filtered Results ---</pre></section></details><div class="toolbar"><label>Search all evidence<input class="search" type="search" data-table="repeats-table" placeholder="Gene, variant, annotation…"></label><span class="result-count" data-for="repeats-table" aria-live="polite">Showing all 2 repeat records</span></div><div class="table-scroll" tabindex="0" role="region" aria-label="repeat records table"><table class="report-table" data-row-label="repeat records" id="repeats-table"><caption class="sr-only">repeat records</caption><thead><tr><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Locus<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Allele counts<span aria-hidden="true"> ↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button" data-kind="text">Confidence intervals<span aria-hidden="true"> ↕</span></button></th><th scope="col">Evidence</th></tr></thead><tbody class="record-group" data-original="0"><tr class="summary-row"><td data-sort="DEMO_STR_A">DEMO_STR_A</td><td data-sort="15/72">15/72</td><td data-sort="14-16/69-75">14-16/69-75</td><td><button type="button" class="evidence-toggle" data-target="repeats-table-evidence-0" aria-controls="repeats-table-evidence-0" aria-expanded="false">Expand<span class="sr-only"> evidence for record 1</span></button></td></tr><tr class="evidence-row" id="repeats-table-evidence-0" hidden><td colspan="4"><div class="detail-grid"><p>Flagged upstream</p><dl class="field-list"><div><dt>LocusId</dt><dd>DEMO_STR_A</dd></div><div><dt>Genotype</dt><dd>15/72</dd></div><div><dt>GenotypeConfidenceInterval</dt><dd>14-16/69-75</dd></div></dl><section class="raw"><h3>Complete source finding</h3><pre>{
+  &quot;LocusId&quot;: &quot;DEMO_STR_A&quot;,
+  &quot;Genotype&quot;: &quot;15/72&quot;,
+  &quot;GenotypeConfidenceInterval&quot;: &quot;14-16/69-75&quot;
+}</pre></section></div></td></tr></tbody><tbody class="record-group" data-original="1"><tr class="summary-row"><td data-sort="DEMO_STR_B">DEMO_STR_B</td><td data-sort="22/84">22/84</td><td data-sort="21-23/80-88">21-23/80-88</td><td><button type="button" class="evidence-toggle" data-target="repeats-table-evidence-1" aria-controls="repeats-table-evidence-1" aria-expanded="false">Expand<span class="sr-only"> evidence for record 2</span></button></td></tr><tr class="evidence-row" id="repeats-table-evidence-1" hidden><td colspan="4"><div class="detail-grid"><p>Flagged upstream</p><dl class="field-list"><div><dt>LocusId</dt><dd>DEMO_STR_B</dd></div><div><dt>Genotype</dt><dd>22/84</dd></div><div><dt>GenotypeConfidenceInterval</dt><dd>21-23/80-88</dd></div></dl><section class="raw"><h3>Complete source finding</h3><pre>{
+  &quot;LocusId&quot;: &quot;DEMO_STR_B&quot;,
+  &quot;Genotype&quot;: &quot;22/84&quot;,
+  &quot;GenotypeConfidenceInterval&quot;: &quot;21-23/80-88&quot;
+}</pre></section></div></td></tr></tbody></table></div><p class="empty-search" data-for="repeats-table" hidden>No matching records. Clear the search to show all rows.</p></section><section class="panel" id="provenance" role="tabpanel" aria-labelledby="tab-provenance" hidden><div class="panel-heading"><h2>Provenance</h2></div><h3>Run information</h3><dl class="field-list"><div><dt>Report sample</dt><dd>DEMO_SYNTHETIC</dd></div><div><dt>Generated (UTC)</dt><dd>2026-12-01T18:29:41+00:00</dd></div><div><dt>Renderer</dt><dd>Isolated review preview; production renderer unchanged</dd></div><div><dt>VCF samples</dt><dd>SAMPLE</dd></div><div><dt>VCF sample used</dt><dd>SAMPLE</dd></div></dl><h3>Supplied inputs</h3><div class="input-list"><div class="input-item"><strong>Gene / Scenario</strong><span>DEMO_SYNTHETIC.prio_gene.vcf</span><span>Loaded</span></div><div class="input-item"><strong>Nuclear variants</strong><span>DEMO_SYNTHETIC.prio.vcf</span><span>Loaded</span></div><div class="input-item"><strong>Mitochondrial</strong><span>DEMO_SYNTHETIC.mito.prioritized.tsv</span><span>Loaded</span></div><div class="input-item"><strong>STR / Repeats</strong><span>DEMO_SYNTHETIC.eh.tsv</span><span>Loaded</span></div></div><p class="note">Reference assembly, analysis versions, run status and excluded-candidate counts are not inferred. Categories use separate upstream ranking rules. A prioritized mitochondrial TSV does not identify its VCF sample.</p></section></main><footer class="report-footer">Categories use separate upstream ranking rules. Missing values (—) mean not supplied, not zero.</footer></div><script>(function () {
+  'use strict';
+
+  function initialize() {
+    var root = document.querySelector('.report');
+    if (!root) return;
+
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.tab[role="tab"]'));
+    function activateTab(tab) {
+      tabs.forEach(function (item) {
+        var selected = item === tab;
+        item.classList.toggle('active', selected);
+        item.setAttribute('aria-selected', selected ? 'true' : 'false');
+        item.tabIndex = selected ? 0 : -1;
+        var panel = document.getElementById(item.getAttribute('aria-controls'));
+        if (panel && root.contains(panel)) panel.hidden = !selected;
+      });
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+      tab.addEventListener('click', function () { activateTab(tab); });
+      tab.addEventListener('keydown', function (event) {
+        var nextIndex = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') nextIndex = (index + tabs.length - 1) % tabs.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex !== null) {
+          event.preventDefault();
+          tabs.forEach(function (item) { item.tabIndex = -1; });
+          tabs[nextIndex].tabIndex = 0;
+          tabs[nextIndex].focus();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activateTab(tab);
+        }
+      });
+    });
+
+    root.querySelectorAll('.evidence-toggle').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var evidence = document.getElementById(button.dataset.target);
+        if (!evidence || !root.contains(evidence)) return;
+        var expanded = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        var label = expanded ? 'Collapse' : 'Expand';
+        if (button.firstChild && button.firstChild.nodeType === 3) button.firstChild.textContent = label;
+        else button.insertBefore(document.createTextNode(label), button.firstChild);
+        evidence.hidden = !expanded;
+        var group = button.closest('.record-group');
+        if (group) group.classList.toggle('is-expanded', expanded);
+      });
+    });
+
+    var missingValues = ['', '.', '-', '--', '\u2014', 'na', 'n/a', 'null', 'none', 'nan'];
+    function sortValue(cell, numeric) {
+      var raw = cell ? (cell.hasAttribute('data-sort') ? cell.dataset.sort : cell.textContent) : '';
+      raw = String(raw).trim();
+      if (missingValues.indexOf(raw.toLowerCase()) !== -1) return null;
+      if (numeric) {
+        var number = Number(raw.replace(/%$/, '').trim());
+        return Number.isFinite(number) ? number : null;
+      }
+      return raw;
+    }
+
+    root.querySelectorAll('.report-table').forEach(function (table) {
+      var groups = Array.prototype.slice.call(table.querySelectorAll('tbody.record-group'));
+      var searchInputs = Array.prototype.slice.call(root.querySelectorAll('.search')).filter(function (input) {
+        return input.dataset.table === table.id;
+      });
+      var counters = Array.prototype.slice.call(root.querySelectorAll('.result-count')).filter(function (node) {
+        return node.dataset.for === table.id;
+      });
+      var emptyStates = Array.prototype.slice.call(root.querySelectorAll('.empty-search')).filter(function (node) {
+        return node.dataset.for === table.id;
+      });
+      var searchText = new Map();
+      var originalOrder = new Map();
+      groups.forEach(function (group, index) {
+        searchText.set(group, group.textContent.toLowerCase());
+        var original = Number(group.dataset.original);
+        originalOrder.set(group, Number.isFinite(original) ? original : index);
+      });
+
+      function filterRows(query) {
+        var needle = query.trim().toLowerCase();
+        var shown = 0;
+        groups.forEach(function (group) {
+          var visible = !needle || searchText.get(group).indexOf(needle) !== -1;
+          group.hidden = !visible;
+          if (visible) shown += 1;
+        });
+        counters.forEach(function (counter) {
+          var label = table.dataset.rowLabel || 'rows';
+          counter.textContent = 'Showing ' + shown + ' of ' + groups.length + ' ' + label;
+          counter.setAttribute('aria-live', 'polite');
+          counter.setAttribute('aria-atomic', 'true');
+        });
+        emptyStates.forEach(function (node) { node.hidden = shown !== 0 || groups.length === 0; });
+      }
+
+      searchInputs.forEach(function (input) {
+        input.addEventListener('input', function () { filterRows(input.value); });
+        input.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && input.value) {
+            input.value = '';
+            filterRows('');
+          }
+        });
+      });
+
+      table.querySelectorAll('thead .sort-button').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var header = button.closest('th');
+          if (!header) return;
+          var index = header.cellIndex;
+          var ascending = header.getAttribute('aria-sort') !== 'ascending';
+          var numeric = button.dataset.kind === 'number';
+          var values = new Map();
+          groups.forEach(function (group) {
+            var row = group.querySelector('.summary-row');
+            values.set(group, sortValue(row ? row.cells[index] : null, numeric));
+          });
+          groups.sort(function (a, b) {
+            var av = values.get(a);
+            var bv = values.get(b);
+            if (av === null && bv !== null) return 1;
+            if (bv === null && av !== null) return -1;
+            var comparison = av === null ? 0 : (numeric ? av - bv : av.localeCompare(bv, undefined, { numeric: true, sensitivity: 'base' }));
+            if (comparison === 0) return originalOrder.get(a) - originalOrder.get(b);
+            return ascending ? comparison : -comparison;
+          });
+          table.querySelectorAll('thead th').forEach(function (item) {
+            if (item.querySelector('.sort-button')) item.setAttribute('aria-sort', 'none');
+          });
+          header.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+          var fragment = document.createDocumentFragment();
+          groups.forEach(function (group) { fragment.appendChild(group); });
+          table.appendChild(fragment);
+        });
+      });
+      filterRows(searchInputs.length ? searchInputs[0].value : '');
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize);
+  else initialize();
+})();
+</script></body></html>

@@ -1,3 +1,4 @@
+include { mito_resolve_contig } from '../../modules/local/mito_contig'
 include { mito_clair3 } from '../../modules/mito_clair3'
 include { mito_clair3_postprocess } from '../../modules/mito_clair3_postprocess'
 include { mito_annotation } from '../../modules/mito_annotation'
@@ -11,7 +12,8 @@ workflow ALIGNMENT_LONG_MITO {
     mito_contig
 
     main:
-    raw_vcf = mito_clair3(alignments, reference_bundle, mito_contig)
+    resolved = mito_resolve_contig(alignments, reference_bundle, mito_contig, file("${projectDir}/scripts/resolve_mito_contig.py"))
+    raw_vcf = mito_clair3(resolved, reference_bundle)
     mito_vcf = mito_clair3_postprocess(raw_vcf)
     annotated = mito_annotation(mito_vcf)
     prioritized = mito_prio(annotated)

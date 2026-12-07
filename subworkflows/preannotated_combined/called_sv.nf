@@ -136,7 +136,7 @@ workflow PREANNOTATED_SNV_CALLED_SV_NGS {
     annovar_sv_result = annovar_sv(sv_result_annovar)
     annovar_sv_for_downstream = annovar_sv_result
     if ( params.common_sv_filter.toString().trim().toLowerCase() == "yes" ) {
-        common_sv_filter(annovar_sv_for_downstream)
+        common_sv_filter(annovar_sv_for_downstream, 'short')
         annovar_sv_for_downstream = common_sv_filter.out.filtered_vcf
     }
     survivor_result = survivor(annovar_sv_for_downstream)

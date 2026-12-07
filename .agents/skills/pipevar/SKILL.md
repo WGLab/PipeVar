@@ -34,11 +34,11 @@ Do not load every reference automatically. Read only the route-specific material
 
 - For aligned BAM/CRAM, always set `--type short`, `--type ont`, or `--type pacbio`; never rely on the configured `ont` default.
 - Use `--mode snp`, `--mode sv`, or omit `--mode` for a supported combined aligned-read route. There is no `--mode combined`. Short-read alignments run ExpansionHunter in every mode, including `--mode snp`.
-- A raw VCF requires `--mode snp` or `--mode sv`, a matching hg38 `--ref_fa` with `<reference>.fai`, and no `--type`.
-- Typed aligned rows require an explicit run-level `--type`. Typed `vcf_snv` and `vcf_sv` rows infer the branch from `input_kind`; omit both `--type` and `--mode`.
+- A raw VCF requires `--mode snp` or `--mode sv` and a matching hg38 `--ref_fa` with `<reference>.fai`. For imported short-read SVs, set `--type short` to select the bundled short-read common-SV catalog; the default `ont` selects the long-read catalog.
+- Typed aligned rows require an explicit run-level `--type`. Typed `vcf_snv` and `vcf_sv` rows infer the branch from `input_kind`; omit `--mode`. Use `--type short` for imported short-read SVs; catalog selection is shared across the run.
 - CSV routes analyze samples independently; do not describe them as joint calling, pedigree segregation, or cohort inference.
 - A direct `--note` uses PhenoTagger unless the user explicitly selects and configures PhenoGPT2. Direct HPO input uses `--hpo`.
-- Mitochondrial analysis uses `--mito yes`, requires a supported alignment route, rejects `--mode sv`, and rejects long-read `--light yes`. Current direct CLI validation rejects any route that also sets `--vcf`; prepared-input mtDNA therefore uses a supported typed annotated manifest with alignment.
+- Mitochondrial analysis uses `--mito yes`, requires a supported alignment route, rejects `--mode sv`, and rejects long-read `--light yes`. Prepared annotated-SNV inputs require an alignment, including direct commands with the matching prepared TXT/VCF pair.
 - Nextflow options use one hyphen, such as `-profile` and `-resume`. PipeVar parameters use two, such as `--bam` and `--ref_fa`.
 
 ## Safety and authority

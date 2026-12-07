@@ -46,7 +46,7 @@ Required base fields are `sample`, `input_kind`, `phenotype_path`, and `phenotyp
 | `input_kind` | Required main paths | Run-level behavior |
 | --- | --- | --- |
 | `bam_ngs`, `cram_ngs` | `alignment_path`; index may be explicit or discoverable | Provide `--ref_fa` and explicit `--type`; optional mode |
-| `vcf_snv`, `vcf_sv` | `vcf_path` | Provide `--ref_fa`; omit `--type` and `--mode` |
+| `vcf_snv`, `vcf_sv` | `vcf_path` | Provide `--ref_fa`; omit `--mode`. Use `--type short` for the short-read common-SV catalog; the default selects the long-read catalog |
 | `annotated_snv` | `snv_txt_path` and `snv_vcf_path` | Optional SV/alignment columns determine the supported prepared route |
 
 The code requires the four base columns plus the path columns needed by the selected route; unrelated conditional columns may be absent. Prefer the shared header above when creating reusable manifests, leaving unused path cells blank.

@@ -1,0 +1,21 @@
+{
+  "model_version": "3.7",
+  "confidence_threshold": 0.1,
+  "image": "beoungl/docker_test:longphase_0.5.0",
+  "image_digest": "sha256:f2fa418f4e1265d70ee881825a3163249e21aaf03b86b918999e43755b29a069",
+  "image_id": "sha256:5d15932ad9d0a2f6c5fc1d9ff9ce0c02345b4845fcc1b6b14c6fa9bf51588eb8",
+  "source_context": "docker_work/longphase",
+  "source_archive": "runtime files preserved in the image identified by image_digest",
+  "scikit_learn_version": "1.5.2",
+  "sha256": {
+    "inheritance_adapter.py": "1fe7cf15441b72e08dc58166f33d9b07d0a08229ba3247dc46bbbffdfc396596",
+    "assign_dom_or_rec.py": "23cfef970441d451052957e1a76505d0a1a7545fe243ab57ccbb91ad1e8ddaa7",
+    "assign_dom_or_rec_snp_only.py": "e95ac2286f613b0c6ccf312ae769c795c1fc835f6ca30f660e207eb067c91d20",
+    "assign_dom_or_rec_sv_only.py": "dc1690170d6c3b5c6edb68328057e327890500d1a743cf5a9750538900f3e147",
+    "prio_gene_only.py": "cc76960d6c2ffb237e410e73c6acec7a6465170b7fbdab4b34f1650e2cabc28f",
+    "frequency_policy.py": "e031ff11f8a4099a5e21debc937f255e9acec7c3c487545a1e3f0bf2ebd769ef",
+    "predict_inheritance_v3_7.py": "402caed58b4611549b914ec20f8a607fd8683ac9b4c91e1ba3f7350c05cc0d27",
+    "ad_ar_model_v3_7.joblib": "c5932513edfaf6d92dcea019f6e95e78c839e5160642c4ca65aeb5eda1bc2ad6",
+    "requirements-inference.lock": "862f29142add9c02a4599592654eb222addbe442dca0e948b70350d9f2deb669"
+  }
+}

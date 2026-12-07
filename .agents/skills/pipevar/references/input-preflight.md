@@ -74,7 +74,7 @@ bcftools view -h /absolute/path/sample.vcf.gz | rg '^##contig='
 
 Inspect representative contigs and mitochondrial aliases; do not emit entire sample-level variant content during preflight.
 
-Short-read mitochondrial analysis additionally requires the sequence dictionary beside the FASTA and BWA sidecars:
+Short-read mitochondrial analysis reuses the following reference sidecars when available:
 
 ```text
 <reference-basename>.dict
@@ -84,6 +84,8 @@ Short-read mitochondrial analysis additionally requires the sequence dictionary 
 <reference>.pac
 <reference>.sa
 ```
+
+Missing sidecars are generated once in a cached work task; a partial BWA index set is rebuilt completely. The source reference directory is unchanged. Do not reject a short-read mitochondrial run solely because these sidecars are absent. The FASTA and `.fai` remain required inputs.
 
 Long-read mitochondrial analysis requires the FASTA index but not those BWA sidecars or the sequence dictionary.
 

@@ -102,7 +102,7 @@ workflow PREANNOTATED_IMPORTED_SV_CHAIN {
     }
     annovar_sv_for_downstream = annovar_sv(sv_result_annovar)
     if (params.common_sv_filter.toString().trim().toLowerCase() == 'yes') {
-        common_sv_filter(annovar_sv_for_downstream)
+        common_sv_filter(annovar_sv_for_downstream, params.type)
         annovar_sv_for_downstream = common_sv_filter.out.filtered_vcf
     }
     survivor_result = survivor(annovar_sv_for_downstream)

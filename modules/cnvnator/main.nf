@@ -20,6 +20,7 @@ process cnvnator {
 	cnvnator -root ${out_prefix}_cnvnator.root -stat $bin_size $args
 	cnvnator -root ${out_prefix}_cnvnator.root -partition $bin_size $args
 	cnvnator -root ${out_prefix}_cnvnator.root -call $bin_size $args > ${out_prefix}_cnvnator.tab
-	cnvnator2VCF.pl ${out_prefix}_cnvnator.tab > ${out_prefix}_cnvnator.vcf
+	# The bundled converter otherwise declares its historical GRCh37 default.
+	cnvnator2VCF.pl -reference hg38 ${out_prefix}_cnvnator.tab > ${out_prefix}_cnvnator.vcf
 	"""
 }

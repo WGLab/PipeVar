@@ -3,9 +3,8 @@ process mito_clair3 {
     container 'hkubal/clair3:v1.2.0'
 
     input:
-    tuple val(out_prefix), path(bam), path(index_file)
+    tuple val(out_prefix), path(bam), path(index_file), path(contig_file)
     tuple path(ref_fa), path(fa_index)
-    val mito_contig
 
     output:
     tuple val(out_prefix), path("${out_prefix}.mito.clair3.raw.vcf.gz")
@@ -17,26 +16,7 @@ process mito_clair3 {
 	source /opt/conda/etc/profile.d/conda.sh
 	conda activate clair3
 
-	MITO_CONTIG="${mito_contig}"
-	if ! samtools idxstats "$bam" | cut -f1 | grep -qx "\$MITO_CONTIG"; then
-	    if samtools idxstats "$bam" | cut -f1 | grep -qx "MT"; then
-	        MITO_CONTIG="MT"
-	    elif samtools idxstats "$bam" | cut -f1 | grep -qx "chrM"; then
-	        MITO_CONTIG="chrM"
-	    elif samtools idxstats "$bam" | cut -f1 | grep -qx "chrMT"; then
-	        MITO_CONTIG="chrMT"
-	    elif samtools idxstats "$bam" | cut -f1 | grep -qx "M"; then
-	        MITO_CONTIG="M"
-	    else
-	        echo "Unable to find mitochondrial contig in $bam" >&2
-	        exit 1
-	    fi
-	fi
-
-	if ! grep -Eq "^>\${MITO_CONTIG}([[:space:]]|\$)" "$ref_fa"; then
-	    echo "Mitochondrial contig \${MITO_CONTIG} not found in $ref_fa" >&2
-	    exit 1
-	fi
+	MITO_CONTIG="\$(cat "$contig_file")"
 
 	run_clair3.sh \\
 	    --bam_fn="$bam" \\

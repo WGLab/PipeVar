@@ -1,5 +1,6 @@
 // Validate inputs once, then prepare sample-keyed records for every biological route.
-// No analysis tasks run here. See workflow.md for the route map and record glossary.
+// Prepare a cached mitochondrial reference when needed; otherwise only validate and route inputs.
+include { MITO_REFERENCE_PREP } from '../../modules/local/mito_reference_prep'
 workflow INPUT_PREPARATION {
     main:
     // ------------------------------------------------------------------
@@ -535,7 +536,41 @@ workflow INPUT_PREPARATION {
         }
     }
 
+    if (params.hmtvar_data != null) {
+        log.warn "--hmtvar_data is deprecated and ignored. Mitochondrial annotation uses bundled resources; HmtVar is unavailable."
+    }
+
     if (clean_mito == 'yes') {
+        ['mito_min_vaf', 'mito_gui_min_af', 'mito_gui_min_apogee2'].each { name ->
+            def thresholdText = params[name]?.toString()?.trim() ?: ''
+            parseFrequencyThreshold.call(name, thresholdText)
+            params[name] = thresholdText
+        }
+        ['mito_min_depth', 'mito_min_alt_reads'].each { name ->
+            def countText = params[name]?.toString()?.trim() ?: ''
+            if (!(countText ==~ /[0-9]+/)) {
+                error "ERROR: --${name} must be a nonnegative integer (received '${countText}')."
+            }
+            params[name] = countText
+        }
+        def mitoTipText = params.mito_gui_min_mitotip?.toString()?.trim() ?: ''
+        def mitoTipValue
+        try {
+            mitoTipValue = Double.parseDouble(mitoTipText)
+        }
+        catch (NumberFormatException ignored) {
+            error "ERROR: --mito_gui_min_mitotip must be finite and nonnegative (received '${mitoTipText}')."
+        }
+        if (!Double.isFinite(mitoTipValue) || mitoTipValue < 0.0d) {
+            error "ERROR: --mito_gui_min_mitotip must be finite and nonnegative (received '${mitoTipText}')."
+        }
+        params.mito_gui_min_mitotip = mitoTipText
+        def mitoContigText = params.mito_contig?.toString()?.trim() ?: ''
+        if (!mitoContigText) {
+            error "ERROR: --mito_contig must be a nonempty contig name."
+        }
+        params.mito_contig = mitoContigText
+
         def unifiedVcfInput = manifestUsesUnifiedSchema && manifestInputKinds.any { inputKind ->
             inputKind in ['vcf_snv', 'vcf_sv']
         }
@@ -572,6 +607,10 @@ workflow INPUT_PREPARATION {
     }
     if (!valid_inheritance_modes.contains(clean_inheritance_mode)) {
         error "ERROR: Invalid --inheritance_mode '${params.inheritance_mode}'. Use 'ml', 'omim', or 'gnomad'."
+    }
+    def clean_sex = params.sex?.toString()?.trim()?.toLowerCase() ?: 'unknown'
+    if (!(clean_sex in ['unknown', 'male', 'female'])) {
+        error "ERROR: --sex must be unknown, male, or female."
     }
     if (!valid_yes_no.contains(clean_include_clinvar_report)) {
         error "ERROR: Invalid --include_clinvar_report '${params.include_clinvar_report}'. Use 'yes' or 'no'."
@@ -715,7 +754,7 @@ workflow INPUT_PREPARATION {
         """
     }
 
-    // A supplied reference must have its FASTA index; mitochondrial GATK also needs the aligner sidecars.
+    // A supplied reference must have its FASTA index; missing mitochondrial sidecars are built once.
     if (params.ref_fa) {
         def ref_fai = file("${params.ref_fa}.fai")
         if (!ref_fai.exists()) {
@@ -724,34 +763,6 @@ workflow INPUT_PREPARATION {
             Expected at: ${ref_fai}
             Please index your reference: samtools faidx ${params.ref_fa}
             """
-        }
-        if (clean_mito == 'yes' && clean_type == 'short') {
-            def ref_dict = file("${file(params.ref_fa).parent}/${file(params.ref_fa).baseName}.dict")
-            if (!ref_dict.exists()) {
-                error """
-                ERROR: Reference dictionary (.dict) not found
-                Mitochondrial analysis requires a sequence dictionary for GATK.
-                Expected at: ${ref_dict}
-                Create it with: gatk CreateSequenceDictionary -R ${params.ref_fa}
-                """
-            }
-
-            def bwa_suffixes = ['amb', 'ann', 'bwt', 'pac', 'sa']
-            def missing_bwa_indexes = bwa_suffixes.findAll { suffix ->
-                !file("${params.ref_fa}.${suffix}").exists()
-            }
-            if (!missing_bwa_indexes.isEmpty()) {
-                def expected_files = missing_bwa_indexes.collect { suffix -> "${params.ref_fa}.${suffix}" }.join('\n            ')
-                error """
-                ERROR: BWA reference sidecar files not found
-                Mitochondrial analysis requires a BWA-indexed reference bundle.
-                Missing:
-                ${expected_files}
-
-                Create the sidecars with:
-                bwa index ${params.ref_fa}
-                """
-            }
         }
     }
 
@@ -1036,19 +1047,16 @@ workflow INPUT_PREPARATION {
         .first()
     }
     if (params.ref_fa != null && clean_mito == 'yes' && clean_type == 'short') {
-        mitochondrial_reference_bundle = channel
-        .fromPath(params.ref_fa, checkIfExists: true)
-        .map { fa_file ->
-            def fai_file = file("${fa_file}.fai")
+        mito_reference_input = reference_bundle
+        .map { fa_file, fai_file ->
             def dict_file = file("${fa_file.parent}/${fa_file.baseName}.dict")
-            def bwa_amb = file("${fa_file}.amb")
-            def bwa_ann = file("${fa_file}.ann")
-            def bwa_bwt = file("${fa_file}.bwt")
-            def bwa_pac = file("${fa_file}.pac")
-            def bwa_sa = file("${fa_file}.sa")
-            return [ fa_file, fai_file, dict_file, bwa_amb, bwa_ann, bwa_bwt, bwa_pac, bwa_sa ]
+            def bwa_files = ['amb', 'ann', 'bwt', 'pac', 'sa'].collect { suffix -> file("${fa_file}.${suffix}") }
+            return tuple(fa_file, fai_file, dict_file.exists() ? dict_file : [],
+                bwa_files.every { sidecar -> sidecar.exists() } ? bwa_files : [])
         }
-        .first()
+        MITO_REFERENCE_PREP(mito_reference_input)
+        mitochondrial_reference_bundle = MITO_REFERENCE_PREP.out.mito.first()
+        gatk_reference_bundle = MITO_REFERENCE_PREP.out.gatk.first()
     }
     if (is_expansionhunter_mode) {
         eh_variant_catalog = channel
@@ -1080,7 +1088,7 @@ workflow INPUT_PREPARATION {
             """
         }
     }
-    mito_contig = channel.value(params.mito_contig)
+    mito_contig = channel.value(params.mito_contig?.toString()?.trim())
     // Single-sample scripts use OMIM for ml/omim and LOEUF for gnomad.
     def inheritance_mode_script = (clean_inheritance_mode == 'gnomad') ? 'LOEUF' : 'OMIM'
     inheritance_mode = channel.value(inheritance_mode_script)

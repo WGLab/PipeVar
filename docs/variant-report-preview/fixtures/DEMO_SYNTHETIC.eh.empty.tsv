@@ -1,0 +1,5 @@
+INFO: No threshold defined for Locus 'DEMO_UNCONFIGURED'. Skipping.
+Could not parse genotype for Locus 'DEMO_PARSE_WARNING': './.'. Error: synthetic example
+
+--- Filtered Results ---
+No genes exceeded their pathogenic thresholds.

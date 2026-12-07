@@ -95,7 +95,7 @@ flowchart LR
     short["Short read:\npreparation and Mutect2"]
     long["Long read:\nClair3 and postprocessing"]
     vcf["Normalized mtDNA VCF\nand index"]
-    annotation["MITOMAP, MitoTip,\nt-APOGEE, MitImpact\nand optional HmtVar"]
+    annotation["Bundled MITOMAP, MitoTIP,\nt-APOGEE and MitImpact"]
     priority["Prioritized mtDNA table"]
 
     reads --> short --> vcf
@@ -105,15 +105,27 @@ flowchart LR
 
 The short-read branch identifies the mitochondrial contig, extracts and
 realigns reads, marks duplicates, and runs Mutect2 in mitochondrial mode. It
-requires the reference FASTA index, sequence dictionary, and BWA sidecars.
+requires the reference FASTA and its index. A cached preparation task reuses
+or generates the sequence dictionary and BWA sidecars without modifying the
+source reference directory. The dictionary also feeds nuclear GATK when selected.
+Read extraction includes reads already mapped to the resolved mitochondrial
+contig; the branch does not recover unmapped reads or use a shifted circular
+reference.
 
 The long-read branch identifies the mitochondrial contig, runs a mitochondrial
 Clair3 call, and adapts the VCF to the annotation contract. It requires the
 reference FASTA index.
 
-Both branches normalize and index the callset, annotate the variants, and
-produce a prioritized TSV. Known mitochondrial contig aliases are examined when
-the preferred alias is absent.
+Both branches resolve one identically named, equal-length mitochondrial contig
+in the alignment header and reference index. Known aliases (`chrM`, `MT`, `M`,
+`chrMT`) are examined when the preferred alias is absent; an ambiguous fallback
+fails rather than selecting a contig arbitrarily.
+
+Both branches normalize and index the callset, annotate from bundled datasets
+without runtime network access, and produce a prioritized TSV. HmtVar is
+unavailable. Raw and annotated files preserve caller-filtered records; priority
+requires caller PASS, read/VAF QC, caller allele fraction above the priority
+threshold, and either APOGEE2 or MitoTIP above its threshold.
 
 ## 6. Evidence integration
 
@@ -201,8 +213,11 @@ heuristic and is not equivalent to confirmed shared-phase-set evidence.
 ### Mitochondrial thresholds
 
 Mitochondrial prioritization defaults to minimum variant allele fraction `0.01`,
-depth `50`, and alternate reads `5`. The HTML report uses separate defaults of
-allele fraction `0.5`, APOGEE2 `0.5`, and MitoTip `12.66`.
+depth `50`, and alternate reads `5`. Upstream prioritization also requires
+caller allele fraction strictly above `0.5` and either APOGEE2 strictly above
+`0.5` or MitoTIP strictly above `12.66`. These priority thresholds retain the
+legacy `mito_gui_min_*` parameter names; the HTML report consumes the already
+prioritized table.
 
 ## Figures
 

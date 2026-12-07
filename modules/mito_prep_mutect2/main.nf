@@ -4,32 +4,18 @@ process mito_prep_mutect2 {
     container 'beoungl/docker_test:mito_mutect2_0.1'
 
     input:
-    tuple val(out_prefix), path(bam), path(index_file)
+    tuple val(out_prefix), path(bam), path(index_file), path(contig_file)
     tuple path(ref_fa), path(fa_index), path(dict_index), path(bwa_amb), path(bwa_ann), path(bwa_bwt), path(bwa_pac), path(bwa_sa)
-    val mito_contig
 
     output:
-    tuple val(out_prefix), path("${out_prefix}.mito.prepped.bam"), path("${out_prefix}.mito.prepped.bam.bai"), path("${out_prefix}.mito.dup_metrics.txt")
+    tuple val(out_prefix), path("${out_prefix}.mito.prepped.bam"), path("${out_prefix}.mito.prepped.bam.bai"), path("${out_prefix}.mito.dup_metrics.txt"), path(contig_file)
 
     script:
 	"""
-	MITO_CONTIG="${mito_contig}"
-	CONTIGS="\$(samtools view -H "$bam" | awk 'BEGIN {FS="\\t"} /^@SQ/ {for (i=1; i<=NF; i++) if (\$i ~ /^SN:/) {sub(/^SN:/, "", \$i); print \$i}}')"
-
-	if ! printf '%s\\n' "\$CONTIGS" | grep -qx "\$MITO_CONTIG"; then
-	    if printf '%s\\n' "\$CONTIGS" | grep -qx "MT"; then
-	        MITO_CONTIG="MT"
-	    elif printf '%s\\n' "\$CONTIGS" | grep -qx "chrM"; then
-	        MITO_CONTIG="chrM"
-	    elif printf '%s\\n' "\$CONTIGS" | grep -qx "M"; then
-	        MITO_CONTIG="M"
-	    elif printf '%s\\n' "\$CONTIGS" | grep -qx "chrMT"; then
-	        MITO_CONTIG="chrMT"
-	    else
-	        echo "Unable to find mitochondrial contig in $bam" >&2
-	        exit 1
-	    fi
-	fi
+	set -euo pipefail
+	export REF_PATH="\$PWD"
+	export REF_CACHE="\$PWD/reference_cache/%2s/%2s/%s"
+	MITO_CONTIG="\$(cat "$contig_file")"
 
 	samtools view -@ ${task.cpus} -b -T "$ref_fa" -o "${out_prefix}.mito.subset.unsorted.bam" "$bam" "\$MITO_CONTIG"
 	samtools sort -@ ${task.cpus} -o "${out_prefix}.mito.subset.bam" "${out_prefix}.mito.subset.unsorted.bam"

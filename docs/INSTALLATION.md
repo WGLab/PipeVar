@@ -1,7 +1,7 @@
 # PipeVar installation and setup
 
 This guide covers software prerequisites, `setup.sh`, execution profiles,
-container mounts, GPU configuration, runtime resources, troubleshooting, and
+container mounts, runtime resources, troubleshooting, and
 reproducibility. Start with the shorter setup path in the
 [root README](../README.md) if you only need a local first run.
 
@@ -12,7 +12,7 @@ reproducibility. Start with the shorter setup path in the
 - [What setup does](#what-setupsh-does)
 - [Setup examples](#setup-examples)
 - [Profiles and bind paths](#execution-profiles)
-- [GPU execution](#phenogpt2-and-gpu-execution)
+- [Optional clinical-note extraction and GPU setup](PHENOTYPE_EXTRACTION.md)
 - [Runtime resources](#runtime-resource-model)
 - [Troubleshooting](#troubleshooting)
 - [Reproducibility](#reproducibility)
@@ -57,9 +57,8 @@ runtime, filesystem mounts, and any scheduler still operate on the host.
 Run Nextflow from a writable directory and ensure `NXF_HOME` is writable. Use
 `local_docker` or `local_singularity` on a workstation; the `standard` and
 `slurm_singularity` profiles require a working SLURM installation.
-PipeVar supports both the legacy DSL2 parser and the native v2 parser used by
-Nextflow 26.04. Do not set a parser environment variable for normal v26 runs;
-`NXF_SYNTAX_PARSER=v1` remains a temporary diagnostic fallback only.
+Parser behavior and verified version combinations are documented in the
+[compatibility matrix](NEXTFLOW_COMPATIBILITY.md).
 
 ## What `setup.sh` does
 
@@ -81,19 +80,21 @@ resources.
 The script does not install Nextflow, Java, Docker, Singularity, SLURM, or
 ANNOVAR itself. It also does not install a reference FASTA/index bundle, custom
 ExpansionHunter catalog, optional HmtVar data, or PhenoGPT2 models and caches.
-It does pull the PhenoGPT2 and PhenoTagger containers for the selected runtime.
-For Singularity profiles, it validates checksum-named SIFs, stores them in the
-configured image directory, and writes their absolute paths to
-`nextflow.config`.
+By default, it also prepares both clinical-note extraction images. HPO-only
+runs can skip them with `--skip-phenotype-images`; see
+[phenotype image preparation](PHENOTYPE_EXTRACTION.md#prepare-phenotype-images)
+when adding clinical notes later.
 
 ## Setup examples
 
 ### Guided setup
 
 ```bash
-bash setup.sh
+bash setup.sh --skip-phenotype-images
 ```
 
+These setup examples use HPO input and skip unused clinical-note images.
+Omit `--skip-phenotype-images` when preparing clinical-note extraction too.
 The guided flow prompts for resource locations, bind sources, and the execution
 backend.
 
@@ -103,7 +104,8 @@ backend.
 bash setup.sh --non-interactive \
   --profile=local_docker \
   --annovar-dir=/data/annovar \
-  --phenosv-dir=/data/PhenoSV_model
+  --phenosv-dir=/data/PhenoSV_model \
+  --skip-phenotype-images
 ```
 
 ### Local Singularity
@@ -113,7 +115,7 @@ bash setup.sh --non-interactive \
   --profile=local_singularity \
   --annovar-dir=/data/annovar \
   --phenosv-dir=/data/PhenoSV_model \
-  --phenotype-image-dir=/data/pipevar-containers
+  --skip-phenotype-images
 ```
 
 ### SLURM with Singularity
@@ -123,7 +125,7 @@ bash setup.sh --non-interactive \
   --profile=slurm_singularity \
   --annovar-dir=/shared/annovar \
   --phenosv-dir=/shared/PhenoSV_model \
-  --phenotype-image-dir=/shared/pipevar-containers
+  --skip-phenotype-images
 ```
 
 ### Light PhenoSV resources
@@ -134,7 +136,8 @@ bash setup.sh --non-interactive \
 bash setup.sh light --non-interactive \
   --profile=local_singularity \
   --annovar-dir=/data/annovar \
-  --phenosv-dir=/data/PhenoSV_model
+  --phenosv-dir=/data/PhenoSV_model \
+  --skip-phenotype-images
 ```
 
 This chooses the smaller PhenoSV resource bundle. Workflow light-mode behavior
@@ -159,14 +162,8 @@ is described in [Running PipeVar](USAGE.md#light-mode).
 When bind options are omitted, their sources default to the corresponding
 resource directories.
 
-For `local_docker`, setup runs `docker pull` for both phenotype images and
-clears any configured SIF paths. For Singularity profiles, configure
-`SINGULARITY_TMPDIR` and `SINGULARITY_CACHEDIR` before setup when the runtime
-defaults do not have enough local space. Existing validated `*.current.sif`
-pointers in the image directory are reused, so routine setup reruns do not
-download the large images again. Automatically staged filenames contain the
-final SIF SHA-256; the manual digest-pinned procedure below remains available
-when the source registry digest must also appear in the filename.
+For clinical-note image locations, caches, and backend-specific preparation,
+see [phenotype image preparation](PHENOTYPE_EXTRACTION.md#prepare-phenotype-images).
 
 ## Configuration changes and reruns
 
@@ -207,129 +204,24 @@ unrelated routes do not require either resource directory.
 
 ## PhenoGPT2 and GPU execution
 
-PhenoGPT2 is used for clinical notes only. A supported run requires:
-
-```text
---phenotype_extractor phenogpt2
---GPU yes
---phenogpt2_model_host_path /absolute/versioned/new_model
-```
-
-With negation processing enabled, also provide:
-
-```text
---phenogpt2_negation yes
---phenogpt2_negation_model_host_path /absolute/versioned/negation-model
---phenogpt2_embedding_model_host_path /absolute/versioned/embedding-model
-```
-
-`--phenogpt2_cache_host_path` optionally mounts a pre-created writable cache.
-Model directories are mounted read-only. The configured backend adds `--nv` for
-Singularity or `--gpus 1` for Docker. Scheduler GPU options come from
-`--gpu_cluster_options`, whose default is `--gres=gpu:1`.
-
-Keep model directories immutable and versioned. All paths must be available at
-the same absolute location on every node that can execute the task.
+PhenoGPT2 is an optional clinical-note extractor. HPO input needs no extractor
+models or GPU. For required models, GPU settings, negation, and caches, use the
+[phenotype extraction guide](PHENOTYPE_EXTRACTION.md#phenogpt2-and-gpu-execution).
 
 ## Pre-staging large phenotype-extraction images
 
-PhenoGPT2 and PhenoTagger are large Docker images. Converting either image to
-SIF during workflow launch can exceed the default pull timeout or temporary
-filesystem capacity. The Singularity profiles accept pre-staged images without
-changing the source Docker images:
+HPO-only setup can skip these images with `--skip-phenotype-images`. To prepare
+images later or configure shared SIFs, follow
+[phenotype image preparation](PHENOTYPE_EXTRACTION.md#prepare-phenotype-images).
+Manual staging and storage requirements are in
+[the staging reference](PHENOTYPE_EXTRACTION.md#pre-staging-large-phenotype-extraction-images).
 
-```text
---phenogpt2_sif /shared/pipevar/images/phenogpt2_0.4_sha256-<digest>.sif
---phenotagger_sif /shared/pipevar/images/phenotagger_sha256-<digest>.sif
-```
+<a id="cache-and-temporary-storage"></a>
+<a id="one-time-sif-staging"></a>
 
-Both parameters are optional. Without them, PipeVar retains the module Docker
-tags and lets Nextflow pull and convert the images. A supplied path is always
-validated, even if that extractor is not selected: it must be absolute and
-resolve to a readable regular file. PipeVar canonicalizes the path and passes a
-properly encoded `file:///` URI to Singularity. Docker profiles reject SIF
-parameters rather than silently pulling or ignoring a different image.
-
-PipeVar allows two hours for remote Singularity pulls. Increasing the timeout
-does not correct insufficient space, permissions, registry access, or a cache
-that is not visible to compute nodes.
-
-### Cache and temporary storage
-
-Use a per-user shared location for Nextflow's reusable SIF cache and large
-local scratch on the conversion host for Singularity's OCI cache and temporary
-workspace:
-
-```bash
-export PIPEVAR_SHARED=/shared/users/<user>/pipevar-containers
-export PIPEVAR_SCRATCH=/local-scratch/<user>/pipevar-singularity
-export NXF_SINGULARITY_CACHEDIR="${PIPEVAR_SHARED}/nextflow-cache"
-export SINGULARITY_CACHEDIR="${PIPEVAR_SCRATCH}/oci-cache"
-export SINGULARITY_TMPDIR="${PIPEVAR_SCRATCH}/tmp"
-
-mkdir -p "${NXF_SINGULARITY_CACHEDIR}" \
-  "${SINGULARITY_CACHEDIR}" "${SINGULARITY_TMPDIR}" \
-  "${PIPEVAR_SHARED}/images"
-chmod 700 "${NXF_SINGULARITY_CACHEDIR}" \
-  "${SINGULARITY_CACHEDIR}" "${SINGULARITY_TMPDIR}"
-```
-
-`NXF_SINGULARITY_CACHEDIR` must be visible at the same absolute path from the
-Nextflow launch host and every SLURM compute node. Do not share a writable
-runtime cache between users, and use filesystems that support atomic rename.
-Check both free bytes and inodes before conversion. Reserve at least three times
-the largest source-image size plus headroom in `SINGULARITY_TMPDIR`; the current
-approximately 15 GB PhenoGPT2 image therefore needs at least 45 GB plus
-headroom. If the site exposes Apptainer as `singularity`, use the corresponding
-`APPTAINER_CACHEDIR` and `APPTAINER_TMPDIR` variables required by that runtime.
-
-### One-time SIF staging
-
-Resolve each mutable tag to a registry digest before staging. On a host with
-Docker access, record the published digests:
-
-```bash
-docker image inspect --format '{{join .RepoDigests "\n"}}' \
-  beoungl/docker_test:phenogpt2_0.4
-docker image inspect --format '{{join .RepoDigests "\n"}}' \
-  beoungl/docker_test:phenotagger
-```
-
-Pull each digest-qualified image to a unique temporary filename in the final
-shared image directory. Replace the placeholders with the recorded digests:
-
-```bash
-singularity pull \
-  "${PIPEVAR_SHARED}/images/.phenogpt2_0.4_sha256-<digest>.sif.partial" \
-  docker://beoungl/docker_test@sha256:<digest>
-singularity pull \
-  "${PIPEVAR_SHARED}/images/.phenotagger_sha256-<digest>.sif.partial" \
-  docker://beoungl/docker_test@sha256:<digest>
-```
-
-Validate each temporary image before publication:
-
-```bash
-singularity inspect "${PIPEVAR_SHARED}/images/.phenogpt2_0.4_sha256-<digest>.sif.partial"
-singularity sif list "${PIPEVAR_SHARED}/images/.phenogpt2_0.4_sha256-<digest>.sif.partial"
-sha256sum "${PIPEVAR_SHARED}/images/.phenogpt2_0.4_sha256-<digest>.sif.partial"
-```
-
-Repeat the checks for PhenoTagger. Confirm the final filename is unused, then
-atomically rename the validated file on the same filesystem and make it
-read-only:
-
-```bash
-mv "${PIPEVAR_SHARED}/images/.phenogpt2_0.4_sha256-<digest>.sif.partial" \
-  "${PIPEVAR_SHARED}/images/phenogpt2_0.4_sha256-<digest>.sif"
-chmod 0444 "${PIPEVAR_SHARED}/images/phenogpt2_0.4_sha256-<digest>.sif"
-```
-
-Stage PhenoTagger the same way. Never overwrite an existing SIF path: retain
-the source registry digest, final SIF SHA-256, and `singularity inspect`
-metadata, and use a new versioned path whenever contents change. This keeps
-Nextflow `-resume` behavior auditable. Preserve `NXF_SINGULARITY_CACHEDIR` for
-other containers that still use normal Nextflow caching.
+The former cache and staging sections have moved to
+[cache and temporary storage](PHENOTYPE_EXTRACTION.md#cache-and-temporary-storage)
+and [one-time SIF staging](PHENOTYPE_EXTRACTION.md#one-time-sif-staging).
 
 ## Runtime resource model
 
@@ -411,10 +303,13 @@ memory.
 
 ### A resumed PhenoGPT2 run uses changed models
 
-Use a fresh work directory whenever external model contents change. Mounted
-model contents are outside normal Nextflow input staging.
+See [changed models and resume](PHENOTYPE_EXTRACTION.md#changed-models-and-resume).
 
 ## Reproducibility
+
+Published outputs remain compatible across the simplified refactor, but old
+`-resume` state from `PipeVar_mito` or an earlier `PipeVar_simplified` workflow
+graph is not compatible. Start a new run after upgrading from those graphs.
 
 - The four vendored nf-core caller modules are locked in `modules.json`; do not
   edit files below `modules/nf-core`. PipeVar-specific output adaptation lives

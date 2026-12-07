@@ -1,0 +1,15 @@
+FLAGGED: Synthetic demonstration loci meet configured thresholds.
+
+--- Filtered Results ---
+[
+    {
+        "LocusId": "DEMO_STR_A",
+        "Genotype": "15/72",
+        "GenotypeConfidenceInterval": "14-16/69-75"
+    },
+    {
+        "LocusId": "DEMO_STR_B",
+        "Genotype": "22/84",
+        "GenotypeConfidenceInterval": "21-23/80-88"
+    }
+]

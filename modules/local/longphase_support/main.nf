@@ -106,7 +106,7 @@ process LONGPHASE_PRIORITIZE {
     tag "${meta.id}"
     label 'process_low'
 
-    container 'beoungl/docker_test:longphase_0.4.0'
+    container 'beoungl/docker_test:longphase_0.5.0'
 
     input:
     tuple val(meta), path(phased_snv), path(phased_sv), path(sv_annotation_vcf), path(sv_phenosv_evidence), path(snv_rankscore), path(snv_clinvar_evidence), path(snv_rankvar), path(hpo_path), val(age_of_onset)
@@ -121,6 +121,10 @@ process LONGPHASE_PRIORITIZE {
 
     script:
     def min_score = params.phenosv_score ? params.phenosv_score.toString().trim() : '0.50'
+    def patient_sex = params.sex?.toString()?.trim()?.toLowerCase() ?: 'unknown'
+    if (!(patient_sex in ['unknown', 'male', 'female'])) {
+        error '--sex must be unknown, male, or female'
+    }
     def gene_filter = params.gene ? params.gene.toString().trim() : ''
     def gene_filter_file = gene_filter ? new File(gene_filter) : null
     if (gene_filter_file?.isFile()) {
@@ -149,8 +153,8 @@ process LONGPHASE_PRIORITIZE {
         python3 /assign_dom_or_rec.py ${meta.id}.clinvar.vcf ${meta.id}.phenosv.vcf ${meta.id}.rankscore.vcf ${meta.id}.rankvar.vcf "${hpo_path}" "${age_of_onset}" "${inheritance_mode}" ${meta.id}.assigned.vcf --phenosv-score ${min_score} --genes "${gene_filter}"
     fi
 
-    python3 /prio_gene_only.py ${meta.id}.assigned.vcf ${meta.id}.prio_gene.vcf gene --include-clinvar ${include_clinvar_report} --allow-unphased-comphet ${allow_unphased_comphet} --genes "${gene_filter}" --gnomad-af-ad ${gnomad_af_ad} --gnomad-af-ar ${gnomad_af_ar} --common-sv-af-ad ${common_sv_af_ad} --common-sv-af-ar ${common_sv_af_ar} --common-sv-filter ${common_sv_filter_mode} --frequency-audit ${meta.id}.frequency_audit.tsv
-    python3 /prio_gene_only.py ${meta.id}.assigned.vcf ${meta.id}.prio.vcf variant --include-clinvar ${include_clinvar_report} --allow-unphased-comphet ${allow_unphased_comphet} --genes "${gene_filter}" --gnomad-af-ad ${gnomad_af_ad} --gnomad-af-ar ${gnomad_af_ar} --common-sv-af-ad ${common_sv_af_ad} --common-sv-af-ar ${common_sv_af_ar} --common-sv-filter ${common_sv_filter_mode}
+    python3 /prio_gene_only.py ${meta.id}.assigned.vcf ${meta.id}.prio_gene.vcf gene --sex "${patient_sex}" --include-clinvar ${include_clinvar_report} --allow-unphased-comphet ${allow_unphased_comphet} --genes "${gene_filter}" --gnomad-af-ad ${gnomad_af_ad} --gnomad-af-ar ${gnomad_af_ar} --common-sv-af-ad ${common_sv_af_ad} --common-sv-af-ar ${common_sv_af_ar} --common-sv-filter ${common_sv_filter_mode} --frequency-audit ${meta.id}.frequency_audit.tsv
+    python3 /prio_gene_only.py ${meta.id}.assigned.vcf ${meta.id}.prio.vcf variant --sex "${patient_sex}" --include-clinvar ${include_clinvar_report} --allow-unphased-comphet ${allow_unphased_comphet} --genes "${gene_filter}" --gnomad-af-ad ${gnomad_af_ad} --gnomad-af-ar ${gnomad_af_ar} --common-sv-af-ad ${common_sv_af_ad} --common-sv-af-ar ${common_sv_af_ar} --common-sv-filter ${common_sv_filter_mode}
     """
 
     stub:

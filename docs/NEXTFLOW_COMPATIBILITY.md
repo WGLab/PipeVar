@@ -39,7 +39,11 @@ Verified one-JAR SHA-256 values:
 
 ## Reproduce the checks
 
-Provide an official Nextflow launcher and a Java 17+ runtime, then run:
+The compatibility harness, validation scripts, and test fixtures are maintained
+in a separate local development workspace and are not included in a runtime
+checkout. The workspace must retain access to the current pipeline sources.
+From that workspace, provide an official Nextflow launcher and a Java 17+
+runtime, then run:
 
 ```bash
 NEXTFLOW_BIN=/absolute/path/to/nextflow \

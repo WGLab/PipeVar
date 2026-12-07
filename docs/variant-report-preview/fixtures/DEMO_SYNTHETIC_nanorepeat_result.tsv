@@ -1,0 +1,3 @@
+Chr	Start	End	Motif	Gene	Patient_Allele1	Patient_Allele2	Pathogenic_Cutoff	Inheritance
+chr1	400100	400160	CAG	DEMO_STR_A	18	65	40	AD
+chr2	500100	500180	GAA	DEMO_STR_B	25	90	60	AR

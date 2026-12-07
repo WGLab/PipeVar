@@ -6,3 +6,10 @@ containers/
 *.sif
 *.img
 .env
+
+# Local development checks and fixtures are maintained outside this repository.
+/tests/
+/scripts/check_*.sh
+/scripts/fixtures/
+__pycache__/
+*.py[cod]

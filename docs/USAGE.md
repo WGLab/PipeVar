@@ -32,23 +32,28 @@ Aligned-read users should always provide `--type short`, `--type ont`, or
 `--type pacbio`; the configured default is `ont`. “Omit `--mode`” means the
 option must not appear in the command—`--mode combined` is not valid.
 
+`--type` also selects the bundled common-SV catalog for imported raw or
+annotated SVs: use `--type short` for short-read calls. `ont`, `pacbio`, or
+omitting `--type` selects the long-read catalog. A run uses one sequencing type
+for all imported SV samples in its sample sheet.
+
 ### Common routes
 
 | Input | Sequencing | Mode | Main result |
 | --- | --- | --- | --- |
 | Single BAM/CRAM | `short`, `ont`, `pacbio` | `snp`, `sv`, or omitted | Called and prioritized variants; combined routes add a report |
 | Basic sample sheet with BAM/CRAM | `short`, `ont`, `pacbio` | `snp`, `sv`, or omitted | Per-sample batch results |
-| Single VCF | Omit `--type` | `--mode snp` or `--mode sv` required | Re-annotated and prioritized supplied calls |
-| Basic sample sheet with VCF | Omit `--type` | `--mode snp` or `--mode sv` required | Per-sample VCF analysis |
+| Single VCF | `--type short` for short-read SVs; otherwise default `ont` | `--mode snp` or `--mode sv` required | Re-annotated and prioritized supplied calls |
+| Basic sample sheet with VCF | `--type short` for short-read SVs; otherwise default `ont` | `--mode snp` or `--mode sv` required | Per-sample VCF analysis |
 
 ### Advanced typed and prepared-input routes
 
 | Input | Sequencing | Mode | Main result |
 | --- | --- | --- | --- |
 | Typed sheet with `bam_ngs`/`cram_ngs` | `--type short`, `--type ont`, or `--type pacbio` | `snp`, `sv`, or omitted | Per-sample batch results |
-| Typed sheet with `vcf_snv`/`vcf_sv` | Omit `--type` | Do not supply; `input_kind` selects it | Per-sample VCF analysis |
+| Typed sheet with `vcf_snv`/`vcf_sv` | `--type short` for short-read SVs; otherwise default `ont` | Do not supply; `input_kind` selects it | Per-sample VCF analysis |
 | Prepared ANNOVAR small variants | Omit `--type` | `--mode snp` or omit `--mode` | Re-prioritized supplied annotations |
-| Typed sheet with `annotated_snv` | `--type short` when alignment-backed | Inferred from populated path columns; follow the input guide | Prepared evidence with optional structural/copy-number and repeat branches |
+| Typed sheet with `annotated_snv` | `--type short` for short-read alignments or imported short-read SVs | Inferred from populated path columns; follow the input guide | Prepared evidence with optional structural/copy-number and repeat branches |
 
 Detailed file requirements are in the [input guide](INPUTS.md).
 
@@ -65,8 +70,24 @@ Detailed file requirements are in the [input guide](INPUTS.md).
 
 ### Short-read combined analysis
 
-Use the complete [first-run command](../README.md#3-run-one-sample-with-docker)
-from the root README. The examples below cover routes that differ from it.
+After [installation and resource setup](INSTALLATION.md), run from the
+repository root. Replace the example paths with absolute paths to your indexed
+hg38 alignment/reference, HPO file, and writable output directory.
+
+```bash
+nextflow run main.nf \
+  -profile local_docker \
+  --bam /data/sample.bam \
+  --ref_fa /refs/hg38.fa \
+  --hpo /data/sample.hpo.txt \
+  --type short \
+  --out_prefix sample \
+  --output_directory /results/sample
+```
+
+Omitting `--mode` runs small-variant, structural/copy-number, and repeat analysis.
+Open `/results/sample/sample.variant_html_report.html` first; see the
+[output guide](OUTPUTS.md) for the prioritized VCFs and other published files.
 
 ### Oxford Nanopore combined analysis
 
@@ -83,7 +104,12 @@ nextflow run main.nf \
 
 Use `--type pacbio` for a PacBio aligned-read input.
 
-### Small variants only
+<a id="small-variants-only"></a>
+
+### Small-variant branch
+
+Short-read alignments also run ExpansionHunter repeat screening with
+`--mode snp`. This branch does not create the combined HTML report.
 
 ```bash
 nextflow run main.nf \
@@ -183,7 +209,7 @@ the submit and compute nodes. See [Installation and setup](INSTALLATION.md).
 
 ## Light mode
 
-Set `--light yes` with the documented small-variant-only route:
+Set `--light yes` with the documented small-variant branch (`--mode snp`):
 
 - short reads use GATK HaplotypeCaller instead of DeepVariant;
 - long reads use NanoCaller instead of Clair3; and
@@ -207,10 +233,17 @@ Enable mitochondrial analysis with `--mito yes` for BAM/CRAM input. It is
 supported with `--mode snp` or an omitted mode, but not with `--mode sv`.
 Long-read mitochondrial analysis is not supported with `--light yes`.
 
-Short-read mitochondrial execution requires a FASTA index, sequence dictionary,
-and BWA sidecars. Long-read execution requires the FASTA index. Both routes
-produce normalized calls, annotations, and a prioritized table separate from
-the nuclear prioritized VCF.
+Both routes require the supplied FASTA and its `.fai` index. Short-read runs
+reuse existing dictionary and BWA sidecars or prepare missing files once in a
+cached task without changing the source reference directory. Annotation uses
+datasets bundled in the image; no extra annotation paths or analysis-time
+network access are needed.
+
+Both routes produce normalized calls, full annotations, and a prioritized table
+separate from the nuclear prioritized VCF. Prioritization requires caller
+`PASS`, the configured read/VAF QC floors and priority AF threshold, and either
+APOGEE2 or MitoTIP support. Combined routes include these candidates in the HTML
+report; SNP-only routes retain the standalone mitochondrial outputs.
 
 ```bash
 nextflow run main.nf \
@@ -228,9 +261,9 @@ nextflow run main.nf \
 Direct HPO input uses `--hpo`. Clinical-note input uses `--note` and defaults to
 PhenoTagger.
 
-For PhenoGPT2, set `--phenotype_extractor phenogpt2 --GPU yes` and configure the
-external model paths described in
-[Installation and setup](INSTALLATION.md#phenogpt2-and-gpu-execution).
+HPO input bypasses both note extractors. For image preparation, clinical-note
+examples, and optional PhenoGPT2 models/GPU settings, use the
+[phenotype extraction guide](PHENOTYPE_EXTRACTION.md).
 
 ## Resume a run
 

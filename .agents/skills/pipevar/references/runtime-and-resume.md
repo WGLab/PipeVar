@@ -36,7 +36,7 @@ Confirm Java and the chosen container runtime independently. A profile existing 
 - update ANNOVAR/PhenoSV host paths in `nextflow.config`; and
 - replace `profiles.standard` with the selected backend.
 
-Repeated setup can redownload resources. Run it only when the user asked to prepare or reconfigure PipeVar, and preserve intentional local configuration first. It does not install Nextflow, Java, Docker, Singularity, SLURM, ANNOVAR itself, a reference bundle, PhenoGPT2 models, or optional HmtVar data.
+Repeated setup can redownload resources. Run it only when the user asked to prepare or reconfigure PipeVar, and preserve intentional local configuration first. It does not install Nextflow, Java, Docker, Singularity, SLURM, ANNOVAR itself, a reference bundle, or PhenoGPT2 models. Mitochondrial annotation resources are bundled in its image; HmtVar is unavailable.
 
 Pre-staged phenotype SIFs are content-addressed by checksum and made read-only. Do not call them immutable, overwrite an existing checksum-named file, or assume Docker profiles accept SIF paths.
 

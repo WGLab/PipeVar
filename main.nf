@@ -35,7 +35,7 @@ PROFILES
   local_docker          Local executor + Docker
 
 COMMON OPTIONS
-  --type <ont|pacbio|short>     Sequencing type for BAM/CRAM flows
+  --type <ont|pacbio|short>     Sequencing type and common-SV catalog (default: ont)
   --mode <snp|sv>               Restrict to one branch where supported
   --light <yes|no>              Use lightweight callers/models where supported
   --mito <yes|no>               Enable mitochondrial analysis for BAM/CRAM input
@@ -52,6 +52,7 @@ COMMON OPTIONS
   --output_directory <DIR>      Publish directory
   --nanocaller_dp <NUMBER>      Missing-GQ NanoCaller depth threshold (default: 20)
   --gnomad_af_ad <FLOAT>        Dominant/XLD AF ceiling (default: 0.001)
+  --sex <unknown|male|female>   Sex for X/Y ranking; applies to all samples (default: unknown)
   --gnomad_af_ar <FLOAT>        Recessive/XLR and upstream AF ceiling (default: 0.01)
   --common_sv_af_ad <FLOAT>     Dominant/XLD/unknown SV ceiling (default: 0.005)
   --common_sv_af_ar <FLOAT>     Recessive/XLR and upstream SV ceiling (default: 0.01)
@@ -108,7 +109,7 @@ workflow {
     }
     else {
     prepared = INPUT_PREPARATION()
-    // Preparation has no tasks: this value is ready before route selection.
+    // Route settings are ready before cached reference preparation tasks finish.
     route_settings = prepared.route_settings.val
 
     // These groups follow the shared `take:` order used by route workflows.

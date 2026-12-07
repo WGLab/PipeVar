@@ -7,7 +7,7 @@ Use this reference to translate the user's starting material and analysis goal i
 | Input | Selection | Required route facts | Key restrictions |
 | --- | --- | --- | --- |
 | Single BAM/CRAM | `--bam <PATH>` | phenotype, `--ref_fa`, explicit `--type`, desired branch | Alignment index required |
-| Single VCF | `--vcf <PATH>` | phenotype and explicit `--mode snp` or `--mode sv` | Omit `--type`; reference rules differ below |
+| Single VCF | `--vcf <PATH>` | phenotype and explicit `--mode snp` or `--mode sv` | Set `--type short` for imported short-read SV catalog selection; reference required |
 | Prepared ANNOVAR SNV | `--annotated_snv yes --annovar_txt <TXT> --vcf <VCF>` | phenotype and matching prepared pair | SNP-led; advanced combinations use a typed sheet |
 | Basic batch sheet | `--input_csv <CSV>` plus `--bam true` or `--vcf true` | one shared input family and phenotype interpretation | Legacy selector is mandatory |
 | Typed batch sheet | `--input_csv <CSV>` | row `input_kind`, shared route facts | Do not add `--bam true` or `--vcf true` |
@@ -39,7 +39,7 @@ Use light mode with the documented small-variant route. ExpansionHunter runs for
 ## VCF reference rules
 
 - Every raw VCF route requires a matching hg38 `--ref_fa` and `<reference>.fai`.
-- Omit `--type` for VCF-only routes.
+- Set `--type short` for imported short-read SVs to use the bundled short-read common-SV catalog. Omitted `--type`, `ont`, or `pacbio` selects the long-read catalog.
 - Typed `vcf_snv` and `vcf_sv` rows infer the mode from `input_kind`; do not add a contradictory run-level `--mode`.
 
 ## Prepared-annotation routes
@@ -53,14 +53,14 @@ A prepared small-variant input consists of a paired hg38 multianno TXT and VCF. 
 
 Prepared-SNV routes are SNP-led: use `--mode snp` or omit `--mode`, never `--mode sv`. `--target yes` is unsupported. If an annotated route includes an alignment, it currently supports short reads only. Without an alignment, do not promise read-backed repeats or mitochondrial analysis.
 
-The documented advanced batch combinations use typed sheets. Direct single-sample annotated-SNV plus BAM or supplied-SV routes exist in the code but are not fully covered by the operator guides; inspect their current validation and wiring before proposing them. Current top-level validation also rejects `--mito yes` whenever a direct command sets `--vcf`, even if it also supplies `--bam`. For prepared-input mtDNA, use a supported typed `annotated_snv` manifest with an alignment.
+The documented advanced batch combinations use typed sheets. Direct single-sample annotated-SNV plus BAM or supplied-SV routes exist in the code but are not fully covered by the operator guides; inspect their current validation and wiring before proposing them. Prepared-input mtDNA requires a short-read alignment, supplied either with the direct annotated pair or in each typed `annotated_snv` manifest row.
 
 ## Batch route rules
 
 - A basic aligned sheet uses `--bam true`, an explicit `--type`, and optional `--mode` selection.
-- A basic VCF sheet uses `--vcf true`, an explicit SNP/SV mode, and no `--type`.
+- A basic VCF sheet uses `--vcf true` and an explicit SNP/SV mode; use `--type short` for imported short-read SVs.
 - A typed aligned sheet contains `bam_ngs` or `cram_ngs` rows and uses one explicit run-level `--type`.
-- A typed VCF sheet contains `vcf_snv` or `vcf_sv` rows and omits both `--type` and `--mode`.
+- A typed VCF sheet contains `vcf_snv` or `vcf_sv` rows and omits `--mode`; use `--type short` for imported short-read SVs. Catalog selection is shared across all samples in the run.
 - A typed annotated sheet follows the populated path columns and consistency rules in [manifests.md](manifests.md).
 - Every batch row is analyzed independently; PipeVar does not perform joint calling, pedigree segregation, or cohort inference.
 

@@ -35,13 +35,20 @@ PipeVar's active ANNOVAR modules operate on hg38. Input coordinates, aligned
 reads, FASTA sequence, indexes, and annotation databases must use the same
 reference build.
 
-Short-read mitochondrial analysis additionally requires:
-
-- `<reference-basename>.dict` beside the FASTA; and
-- BWA sidecars `<reference>.amb`, `.ann`, `.bwt`, `.pac`, and `.sa`.
+Short-read mitochondrial analysis reuses a supplied
+`<reference-basename>.dict` and complete BWA sidecars (`.amb`, `.ann`, `.bwt`,
+`.pac`, `.sa`). Missing files are prepared once in a cached work task. A partial
+BWA index set is rebuilt as a complete set. The supplied reference directory
+is never modified; the generated dictionary is also shared with nuclear GATK
+when that branch runs.
 
 Long-read mitochondrial analysis requires the FASTA index but not the BWA
 sidecars or sequence dictionary.
+
+Mitochondrial callers resolve the selected contig against both alignment and
+reference headers, including `chrM`, `MT`, `M`, and `chrMT`. Names and lengths
+must agree. Annotation datasets are bundled in the image and require no extra
+data paths or analysis-time network access.
 
 ## Alignment indexes
 
@@ -58,7 +65,7 @@ Every analyzed sample requires one phenotype source:
 - `--note <FILE>` for a clinical note.
 
 Clinical notes use PhenoTagger by default. PhenoGPT2 configuration is described
-in [Installation and setup](INSTALLATION.md#phenogpt2-and-gpu-execution).
+in [Phenotype extraction](PHENOTYPE_EXTRACTION.md#phenogpt2-and-gpu-execution).
 
 HPO files should contain one HPO identifier per line. Keep identifiers in their
 standard `HP:NNNNNNN` form.
@@ -89,6 +96,11 @@ Use an explicit mode:
 
 Supply a matching hg38 reference with `--ref_fa`; raw VCF routes require it and
 its samtools index at `<reference>.fai`.
+
+For supplied short-read SV calls, add `--type short` to select the bundled
+short-read common-SV catalog. `--type ont`, `--type pacbio`, or an omitted
+`--type` selects the bundled long-read catalog. This selection also applies to
+imported annotated SVs and VCF sample sheets; all samples in a run share it.
 
 ## Prepared ANNOVAR input
 

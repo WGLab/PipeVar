@@ -7,11 +7,11 @@ sample-keyed records. Tool commands remain
 in `modules/`, route orchestration remains in `subworkflows/`, and execution and
 publication policy remains centralized in `nextflow.config`.
 
-The active graph has 15 named workflows and 45 process definitions.
-Structure is checked by `scripts/check_structure.sh`. Pinned upstream modules
-and PipeVar-owned modules have separate ownership. When Nextflow is available,
-`scripts/check_channel_contracts.sh` exercises reordered keyed joins, wide-record
-flattening, batch binding reconstruction, and strict duplicate/mismatch failures.
+Pinned upstream modules and PipeVar-owned modules have separate ownership.
+The separately maintained local development suite checks structure, reordered
+keyed joins, wide-record flattening, batch binding reconstruction, and strict
+duplicate/mismatch failures. Its validation scripts and fixtures are not required
+for setup or pipeline execution and are not included in the runtime repository.
 
 ## Channel contracts
 

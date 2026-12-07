@@ -17,17 +17,13 @@ Required route conditions:
 - `--mode sv` is not present; and
 - long-read input does not use `--light yes`.
 
-VCF-only and annotation-only inputs without an alignment cannot run mitochondrial analysis. Typed prepared inputs require an alignment path for every row participating in mitochondrial analysis. Current direct CLI validation rejects `--mito yes` whenever `--vcf` is also set, so a single prepared-ANNOVAR command cannot add mtDNA even if it supplies `--bam`; use a supported typed annotated manifest with alignment instead.
+VCF-only and annotation-only inputs without an alignment cannot run mitochondrial analysis. Prepared annotated-SNV inputs require an alignment path for every participating sample. Direct prepared-input commands may supply the matching annotated TXT/VCF pair with `--bam`; typed annotated manifests carry the alignment per row. Prepared alignment-backed routes support short reads only.
 
 ## Short-read route
 
-With `--type short`, PipeVar prepares mitochondrial reads and uses Mutect2 in mitochondrial mode. The reference bundle must include:
+With `--type short`, PipeVar prepares mitochondrial reads and uses Mutect2 in mitochondrial mode. Supply the matching FASTA and `<reference>.fai`. A cached preparation task reuses an existing `<reference-basename>.dict` and complete BWA sidecars (`.amb`, `.ann`, `.bwt`, `.pac`, `.sa`), or creates missing files. A partial BWA index set is rebuilt as a complete set. The source reference directory is unchanged, and the generated dictionary also feeds nuclear GATK when selected.
 
-- `<reference>.fai`;
-- `<reference-basename>.dict`; and
-- `<reference>.amb`, `.ann`, `.bwt`, `.pac`, and `.sa` BWA sidecars.
-
-Confirm the alignment and reference use compatible contig names and sequence content. Do not create missing sidecars unless the user asked to prepare the reference.
+Confirm the alignment and reference use compatible contig names and sequence content. Preparation selects reads already mapped to the resolved mitochondrial contig and realigns against the supplied whole-genome reference; it does not recover unmapped reads or use a shifted circular reference.
 
 ## Long-read route
 
@@ -37,7 +33,7 @@ The route uses the standard long-read caller, so `--light yes` is invalid becaus
 
 ## Mitochondrial contig
 
-`--mito_contig` supplies the preferred alias and defaults to `chrM`. Alias fallback is not uniform across stages: BAM extraction recognizes `MT`, `chrM`, `M`, and `chrMT`, while the current short-read Mutect2 reference fallback checks only `MT` and `chrM`.
+`--mito_contig` supplies the preferred alias and defaults to `chrM`. A shared resolver selects one identically named contig present in both the BAM/CRAM header and FASTA index, verifies equal lengths, and passes that name to preparation and calling. If the preferred name is absent, it considers `chrM`, `MT`, `M`, and `chrMT`.
 
 Before launch, compare:
 
@@ -45,20 +41,20 @@ Before launch, compare:
 - BAM/CRAM index contigs; and
 - any supplied mitochondrial alias override.
 
-Require an explicit `--mito_contig` that matches both BAM/CRAM and FASTA, especially for `M` or `chrMT`; do not rely on end-to-end fallback for those aliases. Alias selection cannot fix a reference/alignment sequence mismatch. If multiple mitochondrial-like contigs exist, require an explicit decision rather than guessing.
+Alias selection cannot rename contigs or fix a reference/alignment sequence mismatch. When multiple fallback aliases are shared, set `--mito_contig` to the intended name; the resolver rejects an ambiguous fallback.
 
 ## Annotation and prioritization
 
 Both short- and long-read routes normalize and index the mitochondrial callset, annotate it with mitochondrial evidence sources, and create a prioritized TSV.
 
-In the current module, `--hmtvar_data` is only a truthy/falsy status marker passed to annotation as `bundled` or `asset_missing`; the file/path is not staged or read. There is no documented content/path contract or canonical enabled value. Omit it by default. If explicitly set, explain that any nonempty value currently changes only the status marker, record that value, and do not claim HmtVar evidence was consumed.
+MITOMAP, MitImpact, t-APOGEE, and MitoTIP datasets are bundled in the annotation image. Annotation needs no external data paths or runtime network access. `--hmtvar_data` is deprecated and ignored with a warning; HmtVar remains explicitly unavailable.
 
 Two threshold groups are applied sequentially while constructing `*.mito.prioritized.tsv`:
 
 - initial call-quality filters: `--mito_min_vaf`, `--mito_min_depth`, and `--mito_min_alt_reads`; and
 - secondary strict priority gates: `--mito_gui_min_af`, `--mito_gui_min_apogee2`, and `--mito_gui_min_mitotip`.
 
-Current code requires the secondary AF, APOGEE2, and MitoTip comparisons to pass together before a row is retained. Despite the `gui` parameter names and current documentation wording, these are not display-only settings; the report consumes the resulting prioritized table. Do not substitute one threshold group for the other. Use [PARAMETERS.md](../../../../docs/PARAMETERS.md) for configured defaults, verify semantics against the checked-out prioritization code, and report non-default thresholds with the run command.
+Rows must have caller `FILTER=PASS`, valid read/VAF metrics meeting QC floors, caller allele fraction strictly above `--mito_gui_min_af`, and either APOGEE2 or MitoTIP strictly above its threshold. Missing or nonfinite predictor scores do not satisfy that evidence arm. Raw and annotated outputs retain caller-filtered records for review. Despite the `gui` parameter names, priority thresholds act upstream; the report consumes the resulting table. Use [PARAMETERS.md](../../../../docs/PARAMETERS.md) for defaults and report non-default thresholds with the run command.
 
 ## Expected artifacts
 
@@ -77,7 +73,7 @@ The mitochondrial prioritized table remains separate from nuclear `.prio.vcf` fi
 1. Confirm the expected mitochondrial VCF and index exist and are nonempty.
 2. Confirm annotation and prioritized TSV headers are present even when no candidates pass.
 3. Check that the resolved contig matches the reference and input alignment.
-4. Record both mitochondrial threshold groups and the HmtVar status marker; do not report HmtVar data as used.
+4. Record both mitochondrial threshold groups and bundled resource provenance; report HmtVar unavailable.
 5. Review warnings from preparation, caller, normalization, and annotation tasks.
 
 Mitochondrial ranks and scores are evidence for expert review. Do not convert them into pathogenicity claims or diagnoses without independent clinical interpretation.

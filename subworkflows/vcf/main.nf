@@ -118,7 +118,7 @@ workflow ALIGNMENT_VCF {
         sv_for_annotation = input_vcf.map { sample_id, vcf_file, phenotype_file -> tuple(sample_id, vcf_file, 'called') }
         annovar_sv_for_downstream = annovar_sv(sv_for_annotation)
         if (params.common_sv_filter.toString().trim().toLowerCase() == 'yes') {
-            common_sv_filter(annovar_sv_for_downstream)
+            common_sv_filter(annovar_sv_for_downstream, params.type)
             annovar_sv_for_downstream = common_sv_filter.out.filtered_vcf
         }
         survivor_result = survivor(annovar_sv_for_downstream)
